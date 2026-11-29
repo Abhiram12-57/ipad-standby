@@ -1,0 +1,31 @@
+# Local configuration and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+
+# Personal media, exports, and backups
+/assets/photos/
+/assets/music/
+/assets/sounds/
+*.ics
+*.ical
+*.vcf
+*.json
+*.bak
+
+# Local tooling and temporary files
+/node_modules/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
+*.swp
+*~

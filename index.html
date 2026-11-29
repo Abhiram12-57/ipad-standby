@@ -1,0 +1,112 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Standby">
+<title>StandBy Smart Display</title>
+<link rel="apple-touch-icon" sizes="144x144" href="assets/icons/touch.png">
+<link rel="icon" type="image/png" href="assets/icons/touch.png">
+<link rel="stylesheet" href="css/style.css?v=3.0.1">
+<style id="accent-style"></style>
+<script>
+(function () {
+    var report = window.StandByDiagnostics = {status:"Not opened", face:"", size:"Not measured", errors:[]};
+    report.record = function (message) {
+        report.errors.push(String(message).slice(0, 200));
+        if (report.errors.length > 5) { report.errors.shift(); }
+    };
+    window.onerror = function (message, source, line) {
+        report.record(message + (source ? " (" + source.split("/").pop() + ":" + line + ")" : ""));
+        return false;
+    };
+}());
+</script>
+</head>
+<body>
+<div id="app">
+<main id="workspace" class="workspace home">
+<section id="clock" class="widget clock" aria-label="Clock">
+<div class="clock-face"><div id="digital" role="img" aria-label="Digital clock">
+<div id="digits" class="digits" aria-hidden="true">
+<span class="digit"><b></b></span><span class="digit"><b></b></span><span class="separator">:</span><span class="digit"><b></b></span><span class="digit"><b></b></span><span id="seconds-pair" hidden><span class="separator">:</span><span class="digit"><b></b></span><span class="digit"><b></b></span></span>
+</div></div>
+<div id="analog" class="dial" role="img" aria-label="Analog clock" hidden>
+<svg class="dial-marks" viewBox="0 0 100 100" aria-hidden="true"><path d="M72 12l2-3M88 28l3-2M88 72l3 2M72 88l2 3M28 88l-2 3M12 72l-3 2M12 28l-3-2M28 12l-2-3"/></svg>
+<span class="north">12</span><span class="east">3</span><span class="south">6</span><span class="west">9</span>
+<i id="hour-hand" class="hand hour"></i><i id="minute-hand" class="hand minute"></i><i id="second-hand" class="hand second" hidden></i><i class="pin"></i>
+</div>
+<div class="clock-meta"><span id="clock-date"></span><span id="period"></span></div>
+</div>
+<button id="clock-touch" class="clock-touch" aria-label="Open fullscreen clock"></button>
+</section>
+<div id="clock-error" role="status" hidden><p>The fullscreen clock could not start.</p><button id="clock-return">Return Home</button></div>
+<div id="supports" class="supports">
+<section id="calendar" class="widget calendar" aria-label="Calendar">
+<div class="widget-head"><h2 id="month"></h2><button class="open-widget" data-view="calendar" aria-label="Open calendar">&#8250;</button></div>
+<div class="calendar-controls expanded-only"><button id="previous" aria-label="Previous month">&#8249;</button><button id="current">Today</button><button id="next" aria-label="Next month">&#8250;</button></div>
+<table aria-labelledby="month"><thead><tr><th scope="col">Su</th><th scope="col">Mo</th><th scope="col">Tu</th><th scope="col">We</th><th scope="col">Th</th><th scope="col">Fr</th><th scope="col">Sa</th></tr></thead><tbody id="days"></tbody></table>
+<div id="calendar-detail" class="expanded-only"></div>
+<p id="smart-event" class="smart-only"></p><p id="smart-weather" class="smart-only"></p>
+</section>
+<section id="weather" class="widget weather" aria-label="Weather">
+<div class="widget-head"><div><span class="location">TELANGANA, INDIA</span><h2>Hyderabad</h2></div><button class="open-widget" data-view="weather" aria-label="Open weather">&#8250;</button></div>
+<div class="weather-main"><span id="weather-current">&#8212;</span>
+<svg class="weather-icon" id="weather-icon" viewBox="0 0 52 52" aria-hidden="true">
+<g class="sun-weather"><circle cx="26" cy="26" r="9"/><path d="M26 4v7m0 30v7M4 26h7m30 0h7M10 10l5 5m22 22 5 5m0-32-5 5M15 37l-5 5"/></g>
+<path class="cloud-weather" d="M13 34a8 8 0 1 1 1-16 11 11 0 0 1 21 2 7 7 0 1 1 3 14Z"/>
+<path class="rain-weather" d="m17 40-2 5m12-5-2 5m12-5-2 5"/>
+</svg></div>
+<p id="weather-condition"></p><p id="weather-range"></p><p id="weather-status" class="status" role="status">Awaiting weather</p>
+<div id="weather-detail" class="expanded-only"></div>
+</section>
+</div>
+<section id="settings" class="widget settings" aria-label="Settings" hidden></section>
+</main>
+<div id="standby-controls" hidden><button id="face-prev" aria-label="Previous clock face">&#8249;</button><span id="face-name" aria-live="polite"></span><button id="face-next" aria-label="Next clock face">&#8250;</button><button id="standby-done">Dashboard</button></div>
+<nav id="navigation" aria-label="Dashboard views">
+<button data-view="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>
+<button data-view="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Clock</button>
+<button data-view="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></svg>Calendar</button>
+<button data-view="weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17a4 4 0 1 1 .6-8 5 5 0 0 1 9.7 1 3.5 3.5 0 1 1 .2 7H7Z"/></svg>Weather</button>
+<button data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 3-.8 2.5-2 .9L4.7 6 3 9l1.8 2v2L3 15l1.7 3 2.5-.4 2 .9.8 2.5h4l.8-2.5 2-.9 2.5.4 1.7-3-1.8-2v-2L21 9l-1.7-3-2.5.4-2-.9L14 3Z"/></svg>Settings</button>
+</nav>
+</div>
+<div id="shade" aria-hidden="true" hidden></div>
+<aside id="reminder-banner" role="status" hidden><span id="reminder-text"></span><button id="reminder-dismiss" aria-label="Dismiss calendar reminder">Dismiss</button></aside>
+<noscript><p>Enable JavaScript to use the display.</p></noscript>
+<script type="text/plain" id="calendar-template">
+<div class="event-panel">
+<h3 id="selected-day"></h3><ul id="day-events"></ul>
+<form id="event-form" class="entry">
+<label>Title <input name="title" maxlength="80" required></label>
+<label>Date <input name="date" type="date" placeholder="YYYY-MM-DD" required></label>
+<label>Time (optional) <input name="time" type="time" placeholder="HH:MM"></label>
+<label>Category <input name="category" maxlength="24"></label>
+<label>Colour <select name="color"><option value="skyblue">Blue</option><option value="orange">Amber</option><option value="lightgreen">Green</option><option value="pink">Pink</option></select></label>
+<label>Notes <textarea name="notes" maxlength="400"></textarea></label>
+<label>Reminder <select name="reminder"><option value="">None</option><option value="0">At event</option><option value="5">5 minutes before</option><option value="15">15 minutes before</option><option value="60">1 hour before</option></select></label>
+<div><button id="save-event" class="primary">Add event</button> <button id="cancel-event" type="button" hidden>Cancel edit</button></div>
+<p id="event-status" class="status" role="status"></p>
+</form>
+<div id="today-events-group" hidden><h3>Today&#8217;s events</h3><ul id="today-events"></ul></div><h3>Upcoming events</h3><ul id="upcoming-events"></ul>
+</div>
+</script>
+<script type="text/plain" id="weather-template">
+<div class="weather-details">
+<h3>Next hours in Hyderabad</h3><ul id="weather-hourly" class="hourly"></ul>
+<h3>Four-day forecast</h3><ul id="weather-forecast"></ul>
+<h3>Conditions</h3><p id="weather-details"></p>
+<button id="weather-retry">Refresh weather</button>
+<p class="status">Data by <a href="https://open-meteo.com/">Open-Meteo</a></p>
+</div>
+</script>
+<script src="js/settings.js?v=3.0.1"></script>
+<script src="js/clock.js?v=3.0.1"></script>
+<script src="js/calendar.js?v=3.0.1"></script>
+<script src="js/weather.js?v=3.0.1"></script>
+<script src="js/app.js?v=3.0.1"></script>
+</body>
+</html>

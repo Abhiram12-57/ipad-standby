@@ -1,0 +1,200 @@
+﻿* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: #000; color: #f5f5f7; font: 16px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+h2, h3, p { margin: 0; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button, select { min-width: 44px; min-height: 44px; border: 0; border-radius: 12px; background: #2c2c2e; padding: 0 12px; }
+button { cursor: pointer; }
+button:active { opacity: .72; }
+button:focus, select:focus, input:focus, textarea:focus { outline: 2px solid #0a84ff; outline-offset: -2px; }
+a { color: inherit; }
+#app, .supports { height: 100%; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+#app { position: relative; }
+.workspace {
+  -webkit-flex: 1 1 0%; flex: 1 1 0%; min-height: 0; overflow: auto;
+  -webkit-overflow-scrolling: touch; padding: 8px;
+}
+.home, .smart { display: -webkit-flex; display: flex; }
+.widget { min-width: 0; border-radius: 23px; padding: 12px 16px; background: #1c1c1e; }
+.home .clock { -webkit-flex: 1 1 0%; flex: 1 1 0%; min-height: 220px; }
+.supports { width: 38%; min-width: 0; margin-left: 8px; height: auto; }
+.supports .calendar { -webkit-flex: 3 0 auto; flex: 3 0 auto; }
+.supports .weather { -webkit-flex: 2 0 auto; flex: 2 0 auto; }
+.supports .calendar:not([hidden]) + .weather { margin-top: 8px; }
+.widget-head, .calendar-controls, nav, #standby-controls, #reminder-banner, .settings-row {
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: space-between; justify-content: space-between;
+}
+.widget h2 { font-size: 22px; letter-spacing: -.025em; }
+.widget-head { min-height: 44px; }
+.home .calendar, .home .weather { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+.home .calendar table { margin: auto 0; }
+.home .calendar td { height: 34px; font-size: 19px; }
+.home .calendar td span { width: 33px; line-height: 33px; }
+.home .weather-main { margin-top: auto; }
+.home #weather-status { margin-bottom: auto; }
+.open-widget { color: #0a84ff; background: transparent; font-size: 29px; padding: 0; }
+.status { color: #a5a5ac; font-size: 14px; }
+nav { -webkit-flex: 0 0 auto; flex: 0 0 auto; background: #151517; padding: 3px 6px; }
+nav button { -webkit-flex: 1 1 0%; flex: 1 1 0%; background: transparent; color: #a5a5ac; font-size: 12px; padding: 3px 0; }
+nav svg { pointer-events: none; display: block; width: 21px; height: 21px; margin: 0 auto 2px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+nav [aria-current] { color: #0a84ff; background: #20242b; }
+.expanded .supports { display: block; width: 100%; margin: 0; }
+.expanded .widget { min-height: 100%; }
+.expanded .open-widget, .expanded-only, .smart-only { display: none; }
+.expanded .expanded-only { display: block; }
+.expanded .calendar-controls { display: -webkit-flex; display: flex; }
+.expanded .calendar, .expanded .weather { max-width: 820px; margin: 0 auto; }
+/* Explicit edges avoid percentage-height resolution inside legacy WebKit flex items. */
+.workspace.immersive, .immersive .clock {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  overflow: hidden; background: #000; color: #f5f5f7;
+}
+.workspace.immersive { display: block; padding: 0; cursor: pointer; }
+.immersive .clock { height: auto; border-radius: 0; }
+#clock-error { position: absolute; z-index: 1; top: 40%; left: 12px; right: 12px; text-align: center; }
+#clock-error p { margin-bottom: 12px; }
+.immersive .open-widget { display: none; }
+.immersive .clock-face { top: 6px; bottom: 6px; left: 8px; right: 8px; }
+.immersive.smart .clock { right: 39%; }
+.smart .supports { position: absolute; top: 0; right: 8px; bottom: 0; width: 37%; margin: 0; -webkit-justify-content: center; justify-content: center; }
+.smart .supports .calendar { -webkit-flex: 0 0 auto; flex: 0 0 auto; }
+.smart .smart-only { display: block; margin-top: 7px; font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.smart .smart-only:empty { display: none; }
+.clock { position: relative; }
+.clock-touch { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent; }
+.home .clock-touch:after { content: "›"; position: absolute; top: 10px; right: 15px; color: #aaaab1; font-size: 29px; }
+.clock-touch:active { background: rgba(255,255,255,.025); }
+.clock-face {
+  position: absolute; top: 10px; bottom: 10px; left: 12px; right: 12px;
+  display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column;
+  -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+  text-align: center;
+}
+.clock-meta { font-size: 16px; color: #aaaab1; margin-top: 10px; }
+.clock-meta:empty, .clock-meta span:empty { display: none; }
+.clock-meta span + span:not(:empty) { margin-left: 8px; }
+.digits, #seconds-pair { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.digits { font-size: 64px; font-weight: 600; line-height: 1; }
+.digit { position: relative; display: block; width: .63em; height: 1.12em; }
+.digit b { display: block; font-weight: inherit; line-height: 1.12em; }
+.separator { width: .31em; color: inherit; }
+[data-face="night"] .clock-face, [data-face="night"] .clock-meta { color: #c62d36; }
+[data-face="static"] .digit, [data-face="flip"] .digit, .flip-preview .digit { width: .68em; margin: 0 .015em; border-radius: .075em; background: #303034; color: inherit; }
+[data-face="static"] .digit:after, [data-face="flip"] .digit:after, .flip-preview .digit:after { content: ""; position: absolute; top: 50%; left: 0; right: 0; border-top: 1px solid #111114; }
+.flap { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: #303034; color: inherit; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.flap b { position: absolute; width: 100%; left: 0; }
+.flap-top { top: 0; border-radius: .075em .075em 0 0; -webkit-transform-origin: bottom; transform-origin: bottom; }
+.flap-bottom { bottom: 0; border-radius: 0 0 .075em .075em; -webkit-transform-origin: top; transform-origin: top; }
+.flap-top b { top: 0; }
+.flap-bottom b { bottom: 0; }
+.flip-lite, .flip-real { -webkit-perspective: 500px; perspective: 500px; }
+.flip-lite .flap-top { -webkit-animation: fold 250ms ease-in both; animation: fold 250ms ease-in both; }
+.flip-real .flap-top { -webkit-animation: fold 210ms ease-in both; animation: fold 210ms ease-in both; }
+.flip-real .flap-bottom.new { -webkit-animation: unfold 230ms 210ms ease-out both; animation: unfold 230ms 210ms ease-out both; }
+@-webkit-keyframes fold { from { -webkit-transform: rotateX(0); } to { -webkit-transform: rotateX(-90deg); } }
+@keyframes fold { from { transform: rotateX(0); } to { transform: rotateX(-90deg); } }
+@-webkit-keyframes unfold { from { -webkit-transform: rotateX(90deg); } to { -webkit-transform: rotateX(0); } }
+@keyframes unfold { from { transform: rotateX(90deg); } to { transform: rotateX(0); } }
+.dial { position: relative; width: 200px; height: 200px; border: 2px solid currentColor; border-radius: 50%; font-size: 18px; }
+.dial-marks { position: absolute; left: 0; top: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: .7; }
+.dial span, .hand, .pin { position: absolute; }
+.north, .south { left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
+.north { top: 4%; } .south { bottom: 4%; }
+.east, .west { top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
+.east { right: 4%; } .west { left: 4%; }
+.hand { left: 50%; bottom: 50%; width: 3px; margin-left: -1px; border-radius: 2px; background: currentColor; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; }
+.hour { height: 25%; } .minute { height: 36%; }
+.second { height: 40%; width: 1px; background: #ff453a; }
+.pin { top: 50%; left: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: currentColor; }
+#standby-controls { position: absolute; z-index: 1; left: 8px; right: 8px; bottom: 8px; padding: 5px; background: #1c1c1e; border-radius: 15px; }
+#face-name { margin: 0 8px; text-align: center; }
+#standby-done { margin-left: auto; }
+#month { color: #ff453a; }
+.calendar table { width: 100%; table-layout: fixed; text-align: center; border-collapse: collapse; }
+.calendar th { color: #a5a5ac; font-size: 13px; font-weight: 500; }
+.calendar td { height: 27px; padding: 0; }
+.calendar td span, .calendar td button { display: inline-block; position: relative; background: transparent; padding: 0; line-height: 26px; min-width: 0; width: 26px; border-radius: 50%; }
+.calendar td [aria-current="date"] { background: #e43c34; color: #fff; }
+.calendar td button { width: 100%; min-height: 44px; }
+.calendar td [aria-pressed="true"] { outline: 1px solid #ff453a; outline-offset: -2px; }
+.has-event:after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.calendar-controls { margin: 0 0 10px; }
+.event-panel, .weather-details { margin-top: 18px; }
+.event-panel h3, .weather-details h3 { margin-top: 16px; }
+.event-panel ul, .weather-details ul { margin: 5px 0 12px; padding-left: 22px; }
+.event-panel li, .weather-details li { margin: 4px 0; word-wrap: break-word; }
+.event-panel li button { margin-left: 4px; }
+.entry label { display: inline-block; vertical-align: top; margin: 4px 8px 4px 0; }
+.entry input, .entry textarea, .entry select { display: block; }
+input, textarea { min-height: 44px; padding: 7px; max-width: 100%; border: 1px solid #626269; border-radius: 9px; background: #2c2c2e; }
+.weather { background: #172c46; }
+.weather[data-sky="clear"] { background: #17395b; }
+.weather[data-sky="rain"] { background: #25354d; }
+.location { display: block; font-size: 11px; letter-spacing: .09em; color: #b4c5da; }
+.weather-main { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: space-between; justify-content: space-between; }
+#weather-current { font-size: 74px; font-weight: 400; line-height: 1.07; letter-spacing: -.065em; }
+.switch:focus + .switch-track { outline: 2px solid #0a84ff; }
+.weather-icon { width: 48px; height: 48px; fill: none; stroke: #b8d9ff; stroke-width: 2.5; stroke-linecap: round; }
+.sun-weather, .rain-weather { display: none; }
+[data-sky="clear"] .cloud-weather { display: none; }
+[data-sky="clear"] .sun-weather, [data-sky="rain"] .rain-weather { display: inline; }
+#weather-range { font-size: 15px; }
+#weather-status { margin-top: 4px; }
+.expanded #weather-current { font-size: 84px; }
+.weather-details .hourly { list-style: none; display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; padding: 0; }
+.hourly li { padding: 9px 13px; margin-right: 5px; background: rgba(255,255,255,.09); border-radius: 10px; }
+.settings { max-width: 680px; margin: 0 auto; background: transparent; }
+.settings-group { margin: 12px 0 24px; }
+.settings-group h3 { font-size: 14px; color: #a5a5ac; margin: 0 0 6px 12px; font-weight: 600; }
+.settings-list { padding: 0 12px; background: #1c1c1e; border-radius: 15px; }
+.settings-row { min-height: 51px; padding: 4px 0; }
+.settings-row + .settings-row { border-top: 1px solid #38383b; }
+.settings-row > span { padding-right: 8px; }
+.settings-group textarea { width: 100%; margin: 8px 0; }
+.settings-group button { margin: 3px 0; }
+.switch { opacity: 0; width: 50px; height: 44px; padding: 0; border: 0; background: transparent; position: relative; -webkit-flex: 0 0 50px; flex: 0 0 50px; }
+.settings-row { position: relative; }
+.switch-track { position: absolute; right: 0; top: 50%; margin-top: -14px; pointer-events: none; width: 50px; height: 28px; border-radius: 15px; background: #4e4e53; }
+.switch-track:after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+.switch:checked + .switch-track { background: #16844b; }
+.switch:checked + .switch-track:after { left: 25px; }
+#preview-flip { display: inline-block; font-size: 40px; vertical-align: middle; margin-left: 10px; }
+#diagnostics { white-space: pre-wrap; word-wrap: break-word; }
+#shade { position: fixed; z-index: 2; top: 0; bottom: 0; left: 0; right: 0; background: #000; pointer-events: none; }
+#reminder-banner { position: fixed; z-index: 3; top: 8px; left: 8px; right: 8px; background: #343438; color: #fff; padding: 6px 10px; border-radius: 15px; word-wrap: break-word; }
+.light { color: #17171b; background: #eeeef2; }
+.light .widget, .light nav, .light .settings-list { background: #fff; }
+.light .weather { background: #dfeefe; }
+.light .location, .light .status, .light .clock-meta, .light th, .light .settings-group h3 { color: #55555c; }
+.light .weather-icon { stroke: #234d78; }
+.light button, .light select, .light input:not(.switch), .light textarea { background-color: #e6e6ed; }
+.light .clock-touch, .light .open-widget, .light nav button { background-color: transparent; }
+.light nav [aria-current] { background: #edf3ff; }
+.light .immersive .clock-meta { color: #aaaab1; }
+.light .immersive [data-face="night"] .clock-meta { color: #c62d36; }
+.night .widget, .night nav, .night .settings-list { background: #200f12; }
+.night .clock { background: #000; }
+.night .clock-face { color: #d44d56; }
+.enhanced nav button { -webkit-transition: opacity .12s; transition: opacity .12s; }
+@media (orientation: portrait) {
+  .home { -webkit-flex-direction: column; flex-direction: column; }
+  .home .clock { -webkit-flex: 3 1 0%; flex: 3 1 0%; }
+  .home .supports { width: 100%; margin: 8px 0 0; -webkit-flex-direction: row; flex-direction: row; -webkit-flex: 2 0 0%; flex: 2 0 0%; }
+  .home .supports .widget { -webkit-flex: 1 1 0%; flex: 1 1 0%; margin-top: 0; }
+  .home .calendar:not([hidden]) + .weather { margin-left: 8px; }
+  .immersive.smart .clock { right: 0; bottom: 40%; }
+  .smart .supports { top: auto; left: 8px; bottom: 8px; right: 8px; width: auto; }
+}
+@media (max-height: 650px) and (orientation: landscape) {
+  .home .calendar td { height: 28px; }
+  .home .calendar td span { width: 27px; line-height: 27px; }
+  #weather-current { font-size: 58px; }
+}
+@media (max-width: 480px) {
+  .home .supports { -webkit-flex-direction: column; flex-direction: column; }
+  .home .calendar:not([hidden]) + .weather { margin: 8px 0 0; }
+  .widget { padding: 8px 10px; }
+}
