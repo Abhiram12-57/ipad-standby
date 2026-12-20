@@ -159,6 +159,7 @@
         if (!data || failed || now < cache.stamp || now - cache.stamp >= interval) { return ""; }
         var code = data.current.weather_code;
         if (typeof code === "number" && (code >= 51 && code <= 67 || code >= 80 && code <= 82 || code >= 95)) { return "rain"; }
+        if (typeof data.current.wind_speed_10m === "number" && data.current.wind_speed_10m >= 20) { return "wind"; }
         if (data.current.temperature_2m <= 17) { return "cold"; }
         return "";
     };

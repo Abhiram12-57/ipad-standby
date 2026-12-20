@@ -10,6 +10,8 @@
     var extraTether = app.el("ghost-tether-extra");
     var crack = app.el("ghost-crack");
     var fireworks = app.el("ghost-fireworks");
+    var scene = app.el("ghost-scene");
+    var sceneExtra = app.el("ghost-scene-extra");
     var shell = app.el("app");
     var analog = app.el("analog");
     var digits = app.el("digits").getElementsByClassName("digit");
@@ -19,6 +21,7 @@
     var weatherAt = 0, lastWeather = "", nightAt = 0, hourParty = false, midnightParty = false;
     var personality = "playful", lastPersonality = "", greeted = false;
     var preloaded = [];
+    var rareKey = "standby.ghost.rare.v1", rareState = app.read(rareKey, null);
     var tugged = [];
     var tricks = [
         {name:"trip", duration:1500, text:"Oops!", mood:"startled", effect:"stars"},
@@ -43,6 +46,7 @@
         {name:"visitor", adventure:true}, {name:"outfit", adventure:true}, {name:"festival", adventure:true},
         {name:"hello", adventure:true}, {name:"crack", adventure:true}
     ];
+    app.ghostPlaygroundTricks.forEach(function (name) { tricks.push({name:name, adventure:true}); });
     var deck = [];
     var lastTrick;
 
@@ -89,6 +93,14 @@
         return !pet.hidden && !document[hideKey];
     }
 
+    function showScene(node, view) {
+        node.hidden = !view;
+        if (!view) { return; }
+        node.setAttribute("data-scene", view.kind);
+        node.style.left = view.point[0] + "px";
+        node.style.top = view.point[1] + "px";
+    }
+
     function decorate(step) {
         face.setAttribute("data-mood", step.mood || (personality === "sleepy" ? "sleepy" : "happy"));
         prop.hidden = !step.prop;
@@ -99,6 +111,8 @@
         else { shell.removeAttribute("data-ghost-hide"); }
         crack.hidden = !step.crack;
         fireworks.hidden = !step.fireworks;
+        showScene(scene, step.scene);
+        showScene(sceneExtra, step.scene2);
         if (step.crack) {
             crack.style.left = x + 48 + "px";
             crack.style.top = y + 48 + "px";
@@ -126,6 +140,8 @@
     }
 
     function adventures(name) {
+        var playground = app.ghostPlayground(name, {point:screenPoint, x:x, y:y, width:lastWidth, height:lastHeight});
+        if (playground) { return playground; }
         var point, start, end, top, bottom, colonTop, colonBottom, outfit, food;
         var left = x > lastWidth / 2;
         var edge = left ? 48 : lastWidth - 144;
@@ -313,7 +329,7 @@
             }
             pet.className = step.motion || (step.point ? "adventure" : "roaming");
             // Restart the finite animation and its props on each scene change.
-            prop.hidden = effect.hidden = crack.hidden = fireworks.hidden = true;
+            prop.hidden = effect.hidden = crack.hidden = fireworks.hidden = scene.hidden = sceneExtra.hidden = true;
             void touch.offsetWidth;
             pet.classList.add(step.name);
             decorate(step);
@@ -321,6 +337,7 @@
                 pet.setAttribute("data-flight", step.point[0] < x ? "left" : "right");
                 position(step.point[0], step.point[1]);
             }
+            if (step.direction) { pet.setAttribute("data-flight", step.direction); }
             timer = window.setTimeout(function () { stepAt(index + 1); }, step.duration + 60);
         }
         stepAt(0);
@@ -342,6 +359,22 @@
         position(target[0], target[1]);
     }
 
+    function rareAdventure(now) {
+        var stamp = now.getTime(), day = app.dateKey(now);
+        if (!rareState || rareState.day !== day || typeof rareState.next !== "number" || !isFinite(rareState.next) ||
+                typeof rareState.count !== "number" || rareState.count < 0 || rareState.count > 3) {
+            rareState = {day:day, count:0, next:stamp + (30 + Math.random() * 60) * 60000};
+            app.store(rareKey, rareState);
+        }
+        if (app.view() !== "clock" || rareState.count >= 3 || stamp < rareState.next || 60000 - stamp % 60000 < 17000) { return null; }
+        var events = ["rare-parade", "rare-comet", "rare-treasure"];
+        var action = events[Math.floor(Math.random() * events.length)];
+        rareState.count += 1;
+        rareState.next = stamp + (180 + Math.random() * 180) * 60000;
+        app.store(rareKey, rareState);
+        return {name:action, adventure:true};
+    }
+
     function nextAction() {
         if (!active() || minuteBusy) { return; }
         var now = new Date(), stamp = now.getTime();
@@ -349,20 +382,23 @@
         var time = app.pad(now.getHours()) + ":" + app.pad(now.getMinutes());
         var start = app.settings.nightstart, end = app.settings.nightend;
         var night = start < end ? time >= start && time < end : start !== end && (time >= start || time < end);
+        var surprise;
         personality = night ? "sleepy" : now.getHours() < 12 ? "curious" : now.getHours() < 18 ? "mischievous" : "playful";
         pet.setAttribute("data-personality", personality);
         if (weather && (weather !== lastWeather || stamp - weatherAt >= 180000)) {
             weatherAt = stamp;
             lastWeather = weather;
-            perform(weather === "rain" ?
+            perform(weather === "wind" ? {name:"kite", adventure:true} : weather === "rain" ?
                 {name:"rain", duration:3200, prop:"umbrella", effect:"rain", mood:"happy", text:"Rainy day!"} :
                 {name:"shiver", duration:2300, prop:"scarf", effect:"snow", mood:"sleepy", text:"Brrr!"});
         } else if (night && stamp - nightAt >= 50000) {
             nightAt = stamp;
-            perform({name:"nap", duration:4000, mood:"sleepy", effect:"sleep", text:"So sleepy..."});
+            perform({name:"dream", adventure:true});
         } else if (!greeted && app.view() === "clock") {
             greeted = true;
             perform({name:"hello", adventure:true});
+        } else if ((surprise = rareAdventure(now))) {
+            perform(surprise);
         } else if (lastPersonality !== personality) {
             lastPersonality = personality;
             perform({name:personality === "mischievous" ? "crack" : "cook", adventure:true});
@@ -515,7 +551,7 @@
         }
         if (!pet.hidden && lastWidth === width && lastHeight === height && lastView === viewKey) { return; }
         if (!preloaded.length) {
-            ["assets/pets/ghost-props.png", "assets/pets/ghost-adventures.png"].forEach(function (url) {
+            ["assets/pets/ghost-props.png", "assets/pets/ghost-adventures.png", "assets/pets/ghost-playground.png"].forEach(function (url) {
                 var image = new Image();
                 image.src = url;
                 preloaded.push(image);
