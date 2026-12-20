@@ -7,13 +7,18 @@
     var prop = app.el("ghost-prop");
     var effect = app.el("ghost-effect");
     var tether = app.el("ghost-tether");
+    var extraTether = app.el("ghost-tether-extra");
+    var crack = app.el("ghost-crack");
+    var fireworks = app.el("ghost-fireworks");
     var shell = app.el("app");
     var analog = app.el("analog");
     var digits = app.el("digits").getElementsByClassName("digit");
     var hideKey = "hidden" in document ? "hidden" : "webkitHidden";
     var timer, minuteTimer, lastWidth, lastHeight, lastView;
     var x = 0, y = 0, turns = 0, direction = 1, minuteBusy = false;
-    var weatherAt = 0, lastWeather = "", nightAt = 0, hourParty = false;
+    var weatherAt = 0, lastWeather = "", nightAt = 0, hourParty = false, midnightParty = false;
+    var personality = "playful", lastPersonality = "", greeted = false;
+    var preloaded = [];
     var tugged = [];
     var tricks = [
         {name:"trip", duration:1500, text:"Oops!", mood:"startled", effect:"stars"},
@@ -32,7 +37,11 @@
         {name:"confused", duration:1700, mood:"startled", effect:"confused", text:"Wait..."},
         {name:"cry", duration:1900, mood:"sad", effect:"tears", text:"I dropped my star!"},
         {name:"yawn", duration:1800, mood:"sleepy", effect:"sleep"},
-        {name:"blink", adventure:true}
+        {name:"blink", adventure:true},
+        {name:"cook", adventure:true}, {name:"clean", adventure:true}, {name:"magic", adventure:true},
+        {name:"skate", adventure:true}, {name:"balloon", adventure:true}, {name:"ufo", adventure:true},
+        {name:"visitor", adventure:true}, {name:"outfit", adventure:true}, {name:"festival", adventure:true},
+        {name:"hello", adventure:true}, {name:"crack", adventure:true}
     ];
     var deck = [];
     var lastTrick;
@@ -81,13 +90,19 @@
     }
 
     function decorate(step) {
-        face.setAttribute("data-mood", step.mood || "happy");
+        face.setAttribute("data-mood", step.mood || (personality === "sleepy" ? "sleepy" : "happy"));
         prop.hidden = !step.prop;
         effect.hidden = !step.effect;
         if (step.prop) { prop.setAttribute("data-prop", step.prop); }
         if (step.effect) { effect.setAttribute("data-effect", step.effect); }
         if (step.behind) { shell.setAttribute("data-ghost-hide", "true"); }
         else { shell.removeAttribute("data-ghost-hide"); }
+        crack.hidden = !step.crack;
+        fireworks.hidden = !step.fireworks;
+        if (step.crack) {
+            crack.style.left = x + 48 + "px";
+            crack.style.top = y + 48 + "px";
+        }
         app.write(message, step.text || "");
         message.hidden = !step.text;
     }
@@ -101,8 +116,17 @@
         return {left:rect.left - base.left, top:rect.top - base.top, width:rect.width, height:rect.height};
     }
 
+    function seasonalProp(now) {
+        var month = now.getMonth(), day = now.getDate();
+        if ((month === 0 && (day === 1 || day === 26)) || (month === 7 && day === 15) || (month === 11 && day === 25)) { return "hat"; }
+        if (month >= 2 && month <= 4) { return "flowers"; }
+        if (month >= 5 && month <= 8) { return "shades"; }
+        if (month === 9 || month === 10) { return "lamp"; }
+        return "scarf";
+    }
+
     function adventures(name) {
-        var point, start, end, top, bottom, colonTop, colonBottom;
+        var point, start, end, top, bottom, colonTop, colonBottom, outfit, food;
         var left = x > lastWidth / 2;
         var edge = left ? 48 : lastWidth - 144;
         var digit = analog && !analog.hidden ? analog : digits[Math.floor(Math.random() * 4)];
@@ -170,6 +194,96 @@
                 {name:"laugh", duration:2200, mood:"laughing", effect:"hearts", text:"Just kidding!"}
             ];
         }
+        if (name === "cook") {
+            var hour = new Date().getHours();
+            food = hour < 6 || hour >= 18 ? "cocoa" : "pancakes";
+            return [
+                {name:"cook", duration:2200, mood:"determined", text:food === "cocoa" ? "Making cocoa..." : "Flipping pancakes...", prop:food},
+                {name:"snack", duration:1900, mood:"happy", prop:food, effect:"hearts", text:food === "cocoa" ? "So cozy!" : "Yum!"},
+                {name:"laugh", duration:1600, mood:"laughing", text:"Bon appetit!", effect:"stars"}
+            ];
+        }
+        if (name === "clean") {
+            start = screenPoint(rect.left - 20, rect.top + rect.height * .25);
+            end = screenPoint(rect.left + rect.width - 45, rect.top + rect.height * .52);
+            return [
+                {name:"clean", duration:1300, point:start, mood:"determined", prop:"cloth", text:"Cleaning time!"},
+                {name:"clean", duration:2700, point:end, motion:"flying", mood:"determined", prop:"cloth", effect:"stars"},
+                {name:"celebrate", duration:1800, mood:"laughing", effect:"stars", text:"Sparkling clean!"}
+            ];
+        }
+        if (name === "magic") {
+            end = screenPoint(edge, lastHeight * .28);
+            return [
+                {name:"magic", duration:1950, mood:"determined", prop:"wand", effect:"stars", text:"Abracadabra!"},
+                {name:"vanish", duration:950, mood:"startled", effect:"stars"},
+                {name:"reappear", duration:1300, point:end, motion:"teleport", mood:"laughing", effect:"stars", text:"Ta-da!"},
+                {name:"laugh", duration:1600, mood:"laughing", prop:"gift", effect:"hearts"}
+            ];
+        }
+        if (name === "skate") {
+            start = screenPoint(x, lastHeight - 158);
+            end = screenPoint(edge, lastHeight - 158);
+            return [
+                {name:"skate", duration:1300, point:start, mood:"happy", prop:"skateboard"},
+                {name:"skate", duration:2750, point:end, motion:"flying", mood:"laughing", prop:"skateboard", text:"Watch this!"},
+                {name:"ollie", duration:1050, mood:"laughing", prop:"skateboard", effect:"stars"},
+                {name:"trip", duration:1500, mood:"startled", text:"Oops!", effect:"confused"}
+            ];
+        }
+        if (name === "balloon") {
+            start = screenPoint(x, lastHeight - 158);
+            end = screenPoint(x, 48);
+            return [
+                {name:"balloon", duration:1300, point:start, mood:"happy", prop:"balloon"},
+                {name:"balloon", duration:2750, point:end, motion:"flying", mood:"laughing", prop:"balloon", text:"Up, up!"},
+                {name:"boo", duration:900, mood:"startled", effect:"stars", text:"POP!"},
+                {name:"fall", duration:800, point:start, motion:"falling", mood:"startled"},
+                {name:"land", duration:800, mood:"sad", text:"I'm okay!"}
+            ];
+        }
+        if (name === "ufo") {
+            start = screenPoint(edge, lastHeight * .2);
+            end = screenPoint(lastWidth / 2 - 48, lastHeight * .68);
+            return [
+                {name:"ufo", duration:2750, point:start, motion:"flying", mood:"laughing", prop:"spaceship", effect:"stars", text:"To the moon!"},
+                {name:"ufo", duration:2750, point:end, motion:"flying", mood:"happy", prop:"spaceship", effect:"stars"},
+                {name:"land", duration:800, mood:"laughing", text:"Back on Earth!"}
+            ];
+        }
+        if (name === "visitor") {
+            return [
+                {name:"confused", duration:1250, mood:"startled", prop:"friend", text:"Who's there?"},
+                {name:"visit", duration:2600, mood:"laughing", prop:"friend", effect:"hearts", text:"Hello, friend!"},
+                {name:"dance", duration:1950, mood:"laughing", prop:"friend", effect:"stars"}
+            ];
+        }
+        if (name === "outfit") {
+            outfit = seasonalProp(new Date());
+            return [
+                {name:"outfit", duration:2300, mood:"laughing", prop:outfit, effect:"stars", text:"How do I look?"},
+                {name:"sit", duration:1400, mood:"happy", prop:outfit, effect:"hearts"}
+            ];
+        }
+        if (name === "festival") {
+            return [
+                {name:"sit", duration:2000, mood:"happy", prop:"lamp", effect:"stars", text:"Little lights!"},
+                {name:"celebrate", duration:2200, mood:"laughing", prop:"hat", effect:"stars", text:"Party time!", fireworks:true},
+                {name:"laugh", duration:1800, mood:"laughing", prop:"gift", effect:"hearts", text:"For you!"}
+            ];
+        }
+        if (name === "hello" || name === "crack") {
+            point = screenPoint(lastWidth / 2 - 48, lastHeight / 2 - 48);
+            start = {name:"chase", duration:1350, point:point, mood:"happy"};
+            if (name === "hello") {
+                return [start, {name:"closeup", duration:2450, mood:"laughing", effect:"hearts", text:"Hieee!"}];
+            }
+            return [start,
+                {name:"zoom-hold", duration:1300, mood:"happy", text:"Peekaboo!"},
+                {name:"impact", duration:1250, mood:"startled", crack:true, text:"Bonk!"},
+                {name:"magic", duration:1950, mood:"laughing", prop:"wand", effect:"stars", text:"All fixed!"}
+            ];
+        }
         return [
             {name:"blink", duration:250, mood:"sleepy"},
             {name:"blink", duration:250, mood:"happy"},
@@ -199,7 +313,7 @@
             }
             pet.className = step.motion || (step.point ? "adventure" : "roaming");
             // Restart the finite animation and its props on each scene change.
-            prop.hidden = effect.hidden = true;
+            prop.hidden = effect.hidden = crack.hidden = fireworks.hidden = true;
             void touch.offsetWidth;
             pet.classList.add(step.name);
             decorate(step);
@@ -235,6 +349,8 @@
         var time = app.pad(now.getHours()) + ":" + app.pad(now.getMinutes());
         var start = app.settings.nightstart, end = app.settings.nightend;
         var night = start < end ? time >= start && time < end : start !== end && (time >= start || time < end);
+        personality = night ? "sleepy" : now.getHours() < 12 ? "curious" : now.getHours() < 18 ? "mischievous" : "playful";
+        pet.setAttribute("data-personality", personality);
         if (weather && (weather !== lastWeather || stamp - weatherAt >= 180000)) {
             weatherAt = stamp;
             lastWeather = weather;
@@ -244,6 +360,12 @@
         } else if (night && stamp - nightAt >= 50000) {
             nightAt = stamp;
             perform({name:"nap", duration:4000, mood:"sleepy", effect:"sleep", text:"So sleepy..."});
+        } else if (!greeted && app.view() === "clock") {
+            greeted = true;
+            perform({name:"hello", adventure:true});
+        } else if (lastPersonality !== personality) {
+            lastPersonality = personality;
+            perform({name:personality === "mischievous" ? "crack" : "cook", adventure:true});
         } else if (turns % 2 === 0) { drift(); }
         else { perform(drawTrick()); }
         if (!weather) { lastWeather = ""; }
@@ -252,6 +374,7 @@
 
     function clearPull() {
         tether.hidden = true;
+        extraTether.hidden = true;
         tugged.forEach(function (item) {
             item.node.removeAttribute("data-ghost-tug");
             if (item.old && item.old.parentNode) { item.old.parentNode.removeChild(item.old); }
@@ -314,23 +437,25 @@
         pet.className = "roaming";
         if (hourParty) {
             hourParty = false;
-            perform({name:"celebrate", duration:2200, mood:"laughing", effect:"stars", text:"Happy new hour!"});
+            var midnight = midnightParty;
+            midnightParty = false;
+            perform({name:"celebrate", duration:midnight ? 4200 : 2600, mood:"laughing", prop:"hat", effect:"stars", fireworks:midnight, text:midnight ? "Happy midnight!" : "Happy new hour!"});
         } else { schedule(1000); }
         scheduleMinute();
     }
 
-    function attachTether(target) {
+    function attachTether(target, line) {
         var gripX = target.x + 48;
         var gripY = target.y + (target.up ? 68 : 31);
         var dx = gripX - target.anchorX, dy = gripY - target.anchorY;
         var length = Math.sqrt(dx * dx + dy * dy);
         var rotation = "rotate(" + Math.atan2(dy, dx) + "rad)";
-        tether.style.left = target.anchorX + "px";
-        tether.style.top = target.anchorY + "px";
-        tether.style.width = length + "px";
-        tether.style.webkitTransform = rotation;
-        tether.style.transform = rotation;
-        tether.hidden = false;
+        line.style.left = target.anchorX + "px";
+        line.style.top = target.anchorY + "px";
+        line.style.width = length + "px";
+        line.style.webkitTransform = rotation;
+        line.style.transform = rotation;
+        line.hidden = false;
     }
 
     app.ghostMinute = function (now, changed, mode) {
@@ -341,11 +466,17 @@
         window.clearTimeout(minuteTimer);
         minuteBusy = true;
         hourParty = now.getMinutes() === 0;
+        midnightParty = hourParty && now.getHours() === 0;
         clearPull();
         pet.className = target.up ? "pulling-up" : "pulling";
+        if (hourParty) { pet.classList.add("hour-pull"); }
         position(target.x, target.y);
-        decorate({mood:"determined", text:"Heave-ho!"});
-        attachTether(target);
+        decorate({mood:"determined", text:hourParty ? "Big hour!" : "Heave-ho!"});
+        attachTether(target, tether);
+        if (hourParty && changed.length > 1) {
+            var first = clockRect(changed[0].cell);
+            attachTether({anchorX:first.left + first.width / 2, anchorY:first.top + (target.up ? 0 : first.height), x:target.x, y:target.y, up:target.up}, extraTether);
+        }
         if (target.dial) {
             target.dial.setAttribute("data-ghost-tug", "hand");
             tugged.push({node:target.dial});
@@ -376,12 +507,20 @@
             clearPull();
             minuteBusy = false;
             hourParty = false;
+            midnightParty = false;
             pet.className = "";
             decorate({});
             pet.hidden = message.hidden = true;
             return;
         }
         if (!pet.hidden && lastWidth === width && lastHeight === height && lastView === viewKey) { return; }
+        if (!preloaded.length) {
+            ["assets/pets/ghost-props.png", "assets/pets/ghost-adventures.png"].forEach(function (url) {
+                var image = new Image();
+                image.src = url;
+                preloaded.push(image);
+            });
+        }
         lastWidth = width;
         lastHeight = height;
         lastView = viewKey;
@@ -390,6 +529,7 @@
         clearPull();
         minuteBusy = false;
         hourParty = false;
+        midnightParty = false;
         pet.className = "";
         decorate({});
         var start = waypoints()[5];
