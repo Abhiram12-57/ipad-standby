@@ -1,7 +1,23 @@
 (function (app) {
     "use strict";
 
-    app.ghostPlaygroundTricks = ["vacuum", "portal", "house", "dragon", "treasure", "music", "dream", "olympics", "antigravity", "kite", "machine", "fourthwall"];
+    app.ghostPlaygroundTricks = ["vacuum", "portal", "house", "dragon", "treasure", "music", "dream", "olympics", "antigravity", "kite", "machine", "fourthwall", "shape-shift", "clones", "potions"];
+    var potionDeck = [], lastPotion;
+
+    function drawPotion() {
+        if (!potionDeck.length) {
+            potionDeck = ["giant", "tiny", "rainbow", "reverse", "slime", "clone"];
+            for (var i = potionDeck.length - 1; i > 0; i -= 1) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var item = potionDeck[i];
+                potionDeck[i] = potionDeck[j];
+                potionDeck[j] = item;
+            }
+            if (potionDeck[potionDeck.length - 1] === lastPotion) { potionDeck.unshift(potionDeck.pop()); }
+        }
+        lastPotion = potionDeck.pop();
+        return lastPotion;
+    }
 
     app.ghostPlayground = function (name, context) {
         var point = context.point, width = context.width, height = context.height;
@@ -14,6 +30,51 @@
         var topAcross = context.x > width / 2 ? topLeft : topRight;
         var corner, partner, entrance, exit, outfit;
         function scene(kind, where) { return {kind:kind, point:where}; }
+
+        if (name === "shape-shift") {
+            return [
+                {name:"magic", duration:1400, point:middle, mood:"determined", prop:"wand", effect:"stars", text:"Shapeshifter spell!"},
+                {name:"shape-cat", duration:1700, form:"cat", point:near, mood:"laughing", effect:"hearts", text:"Meow?!"},
+                {name:"shape-slime", duration:1850, form:"slime", mood:"laughing", effect:"bubbles", text:"I'm jelly!"},
+                {name:"shape-bat", duration:2000, form:"bat", point:topAcross, mood:"startled", effect:"wind", text:"I'm a bat!"},
+                {name:"shape-cloud", duration:2100, form:"cloud", point:topAcross === topLeft ? topRight : topLeft, motion:"adventure", mood:"happy", effect:"stars", text:"Puff!"},
+                {name:"reappear", duration:1300, mood:"laughing", effect:"hearts", text:"Back to boo!"}
+            ];
+        }
+        if (name === "clones") {
+            var splitLeft = point(middle[0] - 125, middle[1]);
+            var splitRight = point(middle[0] + 125, middle[1]);
+            return [
+                {name:"magic", duration:1400, point:middle, mood:"determined", prop:"wand", effect:"stars", text:"Just one little spell..."},
+                {name:"clone-pop", duration:1700, mood:"startled", scene:scene("clone-pop", splitLeft), scene2:scene("clone-pop", splitRight), effect:"stars", text:"Wait, there are THREE?!"},
+                {name:"clone-chase", duration:1700, point:near, motion:"scamper", mood:"determined", scene:scene("clone-left", left), scene2:scene("clone-right", right), text:"Stop copying me!"},
+                {name:"clone-chase", duration:1700, point:across, motion:"scamper", mood:"startled", scene:scene("clone-right", topLeft), scene2:scene("clone-left", topRight), text:"Come back!"},
+                {name:"clone-merge", duration:1400, point:middle, mood:"determined", scene:scene("clone-merge", splitLeft), scene2:scene("clone-merge", splitRight), effect:"stars", text:"One ghost again!"},
+                {name:"laugh", duration:1400, mood:"laughing", effect:"hearts"}
+            ];
+        }
+        if (name === "potions") {
+            corner = point(width * .7, height * .64);
+            partner = point(corner[0] - 100, corner[1]);
+            var potion = drawPotion();
+            var result = {name:"potion-" + potion, duration:2600, mood:"startled", effect:"stars"};
+            if (potion === "giant") { result.point = middle; result.text = "GIANT ghost!"; }
+            else if (potion === "tiny") { result.text = "I'm tiny!"; result.point = middle; }
+            else if (potion === "rainbow") { result.text = "Rainbow potion!"; result.effect = "rainbow"; result.point = middle; }
+            else if (potion === "reverse") { result.text = "Gravity went backwards!"; result.point = topAcross; }
+            else if (potion === "slime") { result.text = "Oops, I'm slime!"; result.form = "slime"; result.effect = "bubbles"; }
+            else {
+                result.text = "Double trouble!";
+                result.scene = scene("clone-pop", point(partner[0] - 105, partner[1]));
+                result.scene2 = scene("clone-pop", point(partner[0] + 105, partner[1]));
+            }
+            return [
+                {name:"potion-mix", duration:1700, point:partner, mood:"determined", prop:"potion", scene:scene("cauldron", corner), effect:"bubbles", text:"What if I mix these?"},
+                {name:"potion-sip", duration:1500, mood:"happy", prop:"potion", scene:scene("cauldron", corner), effect:"bubbles", text:"Bottoms up!"},
+                result,
+                {name:"potion-recover", duration:1500, mood:"laughing", effect:"stars", text:"Phew! Back to normal."}
+            ];
+        }
 
         if (name === "vacuum") {
             return [

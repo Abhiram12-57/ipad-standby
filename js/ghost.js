@@ -21,6 +21,7 @@
     var weatherAt = 0, lastWeather = "", nightAt = 0, hourParty = false, midnightParty = false;
     var personality = "playful", lastPersonality = "", greeted = false;
     var preloaded = [];
+    var magicShowcase = ["shape-shift", "clones", "potions"];
     var rareKey = "standby.ghost.rare.v1", rareState = app.read(rareKey, null);
     var tugged = [];
     var tricks = [
@@ -103,6 +104,7 @@
 
     function decorate(step) {
         face.setAttribute("data-mood", step.mood || (personality === "sleepy" ? "sleepy" : "happy"));
+        face.setAttribute("data-form", step.form || "ghost");
         prop.hidden = !step.prop;
         effect.hidden = !step.effect;
         if (step.prop) { prop.setAttribute("data-prop", step.prop); }
@@ -382,7 +384,7 @@
         var time = app.pad(now.getHours()) + ":" + app.pad(now.getMinutes());
         var start = app.settings.nightstart, end = app.settings.nightend;
         var night = start < end ? time >= start && time < end : start !== end && (time >= start || time < end);
-        var surprise;
+        var surprise, trick;
         personality = night ? "sleepy" : now.getHours() < 12 ? "curious" : now.getHours() < 18 ? "mischievous" : "playful";
         pet.setAttribute("data-personality", personality);
         if (weather && (weather !== lastWeather || stamp - weatherAt >= 180000)) {
@@ -402,8 +404,17 @@
         } else if (lastPersonality !== personality) {
             lastPersonality = personality;
             perform({name:personality === "mischievous" ? "crack" : "cook", adventure:true});
+        } else if (app.view() === "clock" && magicShowcase.length && 60000 - stamp % 60000 > 14000) {
+            perform({name:magicShowcase.shift(), adventure:true});
         } else if (turns % 2 === 0) { drift(); }
-        else { perform(drawTrick()); }
+        else {
+            trick = drawTrick();
+            // Let the longer magic stories finish before the next clock pull.
+            if (app.view() === "clock" && (trick.name === "shape-shift" || trick.name === "clones" || trick.name === "potions") && 60000 - stamp % 60000 <= 14000) {
+                deck.push(trick);
+                drift();
+            } else { perform(trick); }
+        }
         if (!weather) { lastWeather = ""; }
         turns += 1;
     }
@@ -551,7 +562,7 @@
         }
         if (!pet.hidden && lastWidth === width && lastHeight === height && lastView === viewKey) { return; }
         if (!preloaded.length) {
-            ["assets/pets/ghost-props.png", "assets/pets/ghost-adventures.png", "assets/pets/ghost-playground.png"].forEach(function (url) {
+            ["assets/pets/ghost-props.png", "assets/pets/ghost-adventures.png", "assets/pets/ghost-playground.png", "assets/pets/ghost-magic.png"].forEach(function (url) {
                 var image = new Image();
                 image.src = url;
                 preloaded.push(image);
