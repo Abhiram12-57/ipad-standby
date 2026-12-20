@@ -21,6 +21,7 @@
         ["Dashboard", [
             ["widget-calendar", "Show calendar", true], ["widget-weather", "Show weather", true],
             ["smartWeather", "Weather in Smart StandBy", false],
+            ["ghostPet", "Show ghost companion", true],
             ["landing", "Default launch screen", "home", {home:"Dashboard",calendar:"Calendar",weather:"Weather",standby:"Fullscreen StandBy"}]
         ]],
         ["Performance", [["performance", "Performance", "lite", {lite:"Ultra Lite",balanced:"Balanced",enhanced:"Enhanced"}]]]

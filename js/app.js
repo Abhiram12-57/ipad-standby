@@ -47,6 +47,7 @@
         settings.hidden = view !== "settings";
         nav.hidden = immersive;
         if (touch) { touch.setAttribute("aria-label", immersive ? "Show clock controls" : "Open fullscreen clock"); }
+        app.ghostSync();
         app.write(faceName, app.faces[fullFace]);
         weatherVisible = !weather.hidden || smart && app.settings.smartWeather;
     }
@@ -174,6 +175,7 @@
         lastWidth = width;
         lastHeight = height;
         if (height > 0) { shell.style.height = height + "px"; }
+        app.ghostSync();
         if (!skipClock && view === "clock" && !clockError.hidden) { layout(); }
         else if (!skipClock && clock && !clock.hidden) {
             app.cancelFlip();
@@ -186,6 +188,7 @@
         fitTimer = window.setTimeout(fit, 80);
     }
     function resume() {
+        app.ghostSync();
         app.cancelFlip();
         lastClock = null;
         if (view === "clock" && !document[hideKey]) { layout(); }

@@ -164,6 +164,15 @@ input, textarea { min-height: 44px; padding: 7px; max-width: 100%; border: 1px s
 #preview-flip { display: inline-block; font-size: 40px; vertical-align: middle; margin-left: 10px; }
 #diagnostics { white-space: pre-wrap; word-wrap: break-word; }
 #shade { position: fixed; z-index: 2; top: 0; bottom: 0; left: 0; right: 0; background: #000; pointer-events: none; }
+#ghost-pet { position: absolute; z-index: 1; bottom: 62px; left: 0; width: 72px; }
+#ghost-pet.roaming { -webkit-transition: -webkit-transform 3s ease-in-out; transition: transform 3s ease-in-out; }
+#ghost-touch { display: block; width: 72px; height: 72px; padding: 0; background: transparent; }
+#ghost-touch img { display: block; width: 72px; height: 72px; pointer-events: none; }
+#ghost-message { position: absolute; bottom: 66px; left: 50%; width: 150px; padding: 7px 10px; border-radius: 12px; background: #263a33; color: #f0fff7; text-align: center; font-size: 13px; -webkit-transform: translateX(-50%); transform: translateX(-50%); pointer-events: none; }
+#ghost-pet.happy img { -webkit-animation: ghost-hop .55s ease-out; animation: ghost-hop .55s ease-out; }
+@-webkit-keyframes ghost-hop { 50% { -webkit-transform: translateY(-13px); } }
+@keyframes ghost-hop { 50% { transform: translateY(-13px); } }
+@media (max-width: 480px) { #ghost-pet { bottom: 58px; } }
 #reminder-banner { position: fixed; z-index: 3; top: 8px; left: 8px; right: 8px; background: #343438; color: #fff; padding: 6px 10px; border-radius: 15px; word-wrap: break-word; }
 .light { color: #17171b; background: #eeeef2; }
 .light .widget, .light nav, .light .settings-list { background: #fff; }

@@ -35,6 +35,8 @@ In Safari, choose **Share → Add to Home Screen** and open the app from its ico
 
 ## Clock and performance
 
+The ghost companion drifts along the lower edge of the Dashboard and fullscreen clock, resting between short trips. Tap it for a greeting or reaction. Hide it using **Settings → Dashboard → Show ghost companion**. It pauses while the page is hidden and stays out of Calendar, Weather, and Settings.
+
 Tap the clock or its dock icon. Swipe left or right to switch among StandBy Digital, Animated Flip, Classic Static Flip, Analog, Night Clock, Minimal Clock, and Smart StandBy. Tap anywhere to reveal controls, then choose **Dashboard** to exit. The controls hide after eight seconds. Escape returns to Dashboard when using a keyboard.
 
 - Animated Flip has Off, Lite (250 ms), and Realistic (440 ms). Only changed numerals fold. Static Flip always changes instantly. Settings includes a preview.
