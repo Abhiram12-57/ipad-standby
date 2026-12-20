@@ -9,7 +9,7 @@
 <title>StandBy Smart Display</title>
 <link rel="apple-touch-icon" sizes="144x144" href="assets/icons/touch.png">
 <link rel="icon" type="image/png" href="assets/icons/touch.png">
-<link rel="stylesheet" href="css/style.css?v=3.0.3">
+<link rel="stylesheet" href="css/style.css?v=3.0.4">
 <style id="accent-style"></style>
 <script>
 (function () {
@@ -65,18 +65,7 @@
 </div>
 <section id="settings" class="widget settings" aria-label="Settings" hidden></section>
 </main>
-<div id="ghost-pet" hidden><span id="ghost-message" role="status" hidden></span><button id="ghost-touch" type="button" aria-label="Open ghost assistant" aria-controls="ghost-panel" aria-expanded="false"><img src="assets/pets/ghost.png" alt="" width="96" height="96"></button></div>
-<section id="ghost-panel" aria-label="Ghost assistant" hidden>
-  <div class="ghost-panel-head"><strong>Ghost assistant</strong><button id="ghost-close" type="button" aria-label="Close ghost assistant">&#215;</button></div>
-  <p id="ghost-reply" role="status"></p>
-  <div class="ghost-actions">
-    <button type="button" data-ghost-action="time">Time &amp; date</button><button type="button" data-ghost-action="event">Next event</button>
-    <button type="button" data-ghost-action="forecast">Weather report</button><button type="button" data-ghost-action="play">Play</button>
-    <button type="button" data-ghost-action="calendar">Calendar</button><button type="button" data-ghost-action="weather">Weather</button>
-    <button type="button" data-ghost-action="clock" id="ghost-clock-action">Fullscreen clock</button><button type="button" data-ghost-action="face">Next clock face</button>
-    <button type="button" data-ghost-action="sleep" id="ghost-sleep-action">Take a nap</button><button type="button" data-ghost-action="settings">Settings</button>
-  </div>
-</section>
+<div id="ghost-pet" hidden><span id="ghost-message" aria-hidden="true" hidden></span><button id="ghost-touch" type="button" aria-label="Play with your ghost"><img src="assets/pets/ghost.png" alt="" width="96" height="96"></button></div>
 <div id="standby-controls" hidden><button id="face-prev" aria-label="Previous clock face">&#8249;</button><span id="face-name" aria-live="polite"></span><button id="face-next" aria-label="Next clock face">&#8250;</button><button id="standby-done">Dashboard</button></div>
 <nav id="navigation" aria-label="Dashboard views">
 <button data-view="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>
@@ -119,7 +108,7 @@
 <script src="js/clock.js?v=3.0.1"></script>
 <script src="js/calendar.js?v=3.0.1"></script>
 <script src="js/weather.js?v=3.0.1"></script>
-<script src="js/ghost.js?v=3.0.3"></script>
-<script src="js/app.js?v=3.0.3"></script>
+<script src="js/ghost.js?v=3.0.4"></script>
+<script src="js/app.js?v=3.0.4"></script>
 </body>
 </html>
