@@ -31,9 +31,12 @@
         controlsUntil = visible ? Date.now() + 8000 : 0;
         if (!visible && view === "clock" && touch && controls.contains(document.activeElement)) { touch.focus(); }
     }
+    function weatherNeeded() {
+        return weatherVisible || app.settings.ghostPet && view === "clock";
+    }
     function applyWeather() {
         var visible = !document[hideKey];
-        app.weatherDisplay(visible && weatherVisible, visible && !weather.hidden, visible && view === "weather");
+        app.weatherDisplay(visible && weatherNeeded(), visible && !weather.hidden, visible && view === "weather");
     }
     function present(fullFace) {
         var home = view === "home", immersive = view === "clock";
@@ -161,7 +164,7 @@
             app.write(smartEvent, app.smartEvents(day, now));
             app.write(smartWeather, app.settings.smartWeather ? app.weatherSummary(stamp) : "");
         }
-        if (weatherVisible) { due = Math.min(due, app.weatherTick(stamp)); }
+        if (weatherNeeded()) { due = Math.min(due, app.weatherTick(stamp)); }
         if (controlsUntil && stamp >= controlsUntil) { showControls(false); }
         if (controlsUntil) { due = Math.min(due, controlsUntil); }
         wake = window.setTimeout(app.refresh, Math.max(20, due - stamp));

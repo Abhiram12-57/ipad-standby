@@ -3,6 +3,9 @@
     var pet = app.el("ghost-pet");
     var touch = app.el("ghost-touch");
     var message = app.el("ghost-message");
+    var face = app.el("ghost-face");
+    var prop = app.el("ghost-prop");
+    var effect = app.el("ghost-effect");
     var tether = app.el("ghost-tether");
     var shell = app.el("app");
     var analog = app.el("analog");
@@ -10,17 +13,26 @@
     var hideKey = "hidden" in document ? "hidden" : "webkitHidden";
     var timer, minuteTimer, lastWidth, lastHeight, lastView;
     var x = 0, y = 0, turns = 0, direction = 1, minuteBusy = false;
+    var weatherAt = 0, lastWeather = "", nightAt = 0, hourParty = false;
     var tugged = [];
     var tricks = [
-        {name:"trip", duration:1500, text:"Oops!"},
-        {name:"tumble", duration:1400, text:"Whoa!"},
-        {name:"sneeze", duration:1600, text:"Achoo!"},
-        {name:"dance", duration:1950},
-        {name:"bounce", duration:2100, text:"Boing!"},
-        {name:"hiccup", duration:1950, text:"Hic!"},
-        {name:"peek", duration:2300, text:"Where'd I go?"},
-        {name:"nap", duration:4000, text:"Zzz..."},
-        {name:"boo", duration:900, text:"Boo!"}
+        {name:"trip", duration:1500, text:"Oops!", mood:"startled", effect:"stars"},
+        {name:"tumble", duration:1400, text:"Whoa!", mood:"startled", effect:"stars"},
+        {name:"sneeze", duration:1600, text:"Achoo!", mood:"determined"},
+        {name:"dance", duration:1950, mood:"laughing", effect:"hearts"},
+        {name:"bounce", duration:2100, text:"Boing!", mood:"laughing"},
+        {name:"hiccup", duration:1950, text:"Hic!", mood:"startled"},
+        {name:"peek", duration:2300, text:"Where'd I go?", mood:"startled"},
+        {name:"nap", duration:4000, mood:"sleepy", effect:"sleep"},
+        {name:"boo", duration:900, text:"Boo!", mood:"laughing"},
+        {name:"fall", adventure:true}, {name:"climb", adventure:true},
+        {name:"fish", adventure:true}, {name:"hide", adventure:true},
+        {name:"plane", adventure:true}, {name:"butterfly", adventure:true}, {name:"monster", adventure:true},
+        {name:"laugh", duration:2200, mood:"laughing", effect:"hearts", text:"Hehe!"},
+        {name:"confused", duration:1700, mood:"startled", effect:"confused", text:"Wait..."},
+        {name:"cry", duration:1900, mood:"sad", effect:"tears", text:"I dropped my star!"},
+        {name:"yawn", duration:1800, mood:"sleepy", effect:"sleep"},
+        {name:"blink", adventure:true}
     ];
     var deck = [];
     var lastTrick;
@@ -68,6 +80,104 @@
         return !pet.hidden && !document[hideKey];
     }
 
+    function decorate(step) {
+        face.setAttribute("data-mood", step.mood || "happy");
+        prop.hidden = !step.prop;
+        effect.hidden = !step.effect;
+        if (step.prop) { prop.setAttribute("data-prop", step.prop); }
+        if (step.effect) { effect.setAttribute("data-effect", step.effect); }
+        if (step.behind) { shell.setAttribute("data-ghost-hide", "true"); }
+        else { shell.removeAttribute("data-ghost-hide"); }
+        app.write(message, step.text || "");
+        message.hidden = !step.text;
+    }
+
+    function screenPoint(nextX, nextY) {
+        return [clamp(nextX, 48, lastWidth - 144), clamp(nextY, 48, lastHeight - 158)];
+    }
+
+    function clockRect(node) {
+        var rect = node.getBoundingClientRect(), base = shell.getBoundingClientRect();
+        return {left:rect.left - base.left, top:rect.top - base.top, width:rect.width, height:rect.height};
+    }
+
+    function adventures(name) {
+        var point, start, end, top, bottom, colonTop, colonBottom;
+        var left = x > lastWidth / 2;
+        var edge = left ? 48 : lastWidth - 144;
+        var digit = analog && !analog.hidden ? analog : digits[Math.floor(Math.random() * 4)];
+        var rect = clockRect(digit);
+        var separator = analog && !analog.hidden ? digit : app.el("digits").querySelector(".separator");
+        var colon = clockRect(separator);
+        top = screenPoint(rect.left + rect.width / 2 - 48, rect.top - 80);
+        bottom = screenPoint(rect.left + rect.width / 2 - 48, rect.top + rect.height - 40);
+        colonTop = screenPoint(colon.left + colon.width / 2 - 48, rect.top - 64);
+        colonBottom = screenPoint(colonTop[0], rect.top + rect.height - 30);
+        if (name === "fall") {
+            start = screenPoint(x, 48);
+            end = screenPoint(x, lastHeight - 158);
+            return [
+                {name:"climb", duration:1350, mood:"determined", point:start},
+                {name:"fall", duration:800, mood:"startled", point:end, motion:"falling", text:"Ahhh!"},
+                {name:"land", duration:630, mood:"sad", effect:"stars", text:"Oof!"},
+                {name:"dizzy", duration:1700, mood:"startled", effect:"confused"}
+            ];
+        }
+        if (name === "climb") {
+            return [
+                {name:"climb", duration:1300, point:bottom, mood:"determined"},
+                {name:"climb", duration:1350, point:top, mood:"determined", text:"Almost there!"},
+                {name:"sit", duration:1450, mood:"laughing", text:"Made it!", effect:"stars"},
+                {name:"sit", duration:1250, point:colonTop, mood:"happy"},
+                {name:"slide", duration:850, point:colonBottom, motion:"falling", mood:"laughing", text:"Wheee!"}
+            ];
+        }
+        if (name === "fish") {
+            return [
+                {name:"climb", duration:1300, point:top, mood:"determined"},
+                {name:"fish", duration:2850, mood:"happy", prop:"rod", text:"Star fishing..."},
+                {name:"celebrate", duration:1800, mood:"laughing", effect:"stars", text:"Caught one!"}
+            ];
+        }
+        if (name === "hide") {
+            point = screenPoint(rect.left + rect.width / 2 - 48, rect.top + rect.height * .36);
+            return [
+                {name:"chase", duration:1300, point:point, mood:"startled", behind:true},
+                {name:"hiding", duration:1600, mood:"sleepy", behind:true, text:"..."},
+                {name:"boo", duration:900, mood:"laughing", effect:"stars", text:"Found me!"}
+            ];
+        }
+        if (name === "plane") {
+            end = screenPoint(edge, 70 + Math.random() * Math.max(0, lastHeight - 300));
+            return [
+                {name:"plane", duration:2750, point:end, motion:"flying", mood:"laughing", prop:"plane", text:"Takeoff!"},
+                {name:"land", duration:700, mood:"startled", effect:"stars", text:"Safe landing!"}
+            ];
+        }
+        if (name === "butterfly") {
+            start = screenPoint(edge, lastHeight * .28);
+            end = screenPoint(lastWidth / 2 - 48, lastHeight * .57);
+            return [
+                {name:"chase", duration:2700, point:start, motion:"flying", mood:"happy", prop:"butterfly", text:"Come back!"},
+                {name:"chase", duration:2700, point:end, motion:"flying", mood:"laughing", prop:"butterfly"},
+                {name:"sit", duration:900, mood:"happy", effect:"hearts"}
+            ];
+        }
+        if (name === "monster") {
+            return [
+                {name:"confused", duration:900, mood:"startled", prop:"monster", text:"Uh-oh!"},
+                {name:"escape", duration:1550, point:screenPoint(edge, lastHeight - 158), motion:"scamper", prop:"monster", mood:"startled", text:"Aaaah!"},
+                {name:"laugh", duration:2200, mood:"laughing", effect:"hearts", text:"Just kidding!"}
+            ];
+        }
+        return [
+            {name:"blink", duration:250, mood:"sleepy"},
+            {name:"blink", duration:250, mood:"happy"},
+            {name:"blink", duration:250, mood:"sleepy"},
+            {name:"laugh", duration:1100, mood:"laughing"}
+        ];
+    }
+
     function schedule(delay) {
         window.clearTimeout(timer);
         if (active() && !minuteBusy) {
@@ -77,17 +187,29 @@
 
     function perform(action) {
         window.clearTimeout(timer);
-        pet.className = "roaming";
-        // Restart the sprite animation even when tapped twice quickly.
-        void touch.offsetWidth;
-        pet.classList.add(action.name);
-        app.write(message, action.text || "");
-        message.hidden = !action.text;
-        timer = window.setTimeout(function () {
-            pet.className = "roaming";
-            message.hidden = true;
-            schedule(700 + Math.round(Math.random() * 1000));
-        }, action.duration + 60);
+        var steps = action.adventure ? adventures(action.name) : [action];
+        function stepAt(index) {
+            if (!active() || minuteBusy) { return; }
+            var step = steps[index];
+            if (!step) {
+                pet.className = "roaming";
+                decorate({});
+                schedule(620 + Math.round(Math.random() * 900));
+                return;
+            }
+            pet.className = step.motion || (step.point ? "adventure" : "roaming");
+            // Restart the finite animation and its props on each scene change.
+            prop.hidden = effect.hidden = true;
+            void touch.offsetWidth;
+            pet.classList.add(step.name);
+            decorate(step);
+            if (step.point) {
+                pet.setAttribute("data-flight", step.point[0] < x ? "left" : "right");
+                position(step.point[0], step.point[1]);
+            }
+            timer = window.setTimeout(function () { stepAt(index + 1); }, step.duration + 60);
+        }
+        stepAt(0);
     }
 
     function drift() {
@@ -108,8 +230,23 @@
 
     function nextAction() {
         if (!active() || minuteBusy) { return; }
-        if (turns % 2 === 0) { drift(); }
+        var now = new Date(), stamp = now.getTime();
+        var weather = app.ghostWeather(stamp);
+        var time = app.pad(now.getHours()) + ":" + app.pad(now.getMinutes());
+        var start = app.settings.nightstart, end = app.settings.nightend;
+        var night = start < end ? time >= start && time < end : start !== end && (time >= start || time < end);
+        if (weather && (weather !== lastWeather || stamp - weatherAt >= 180000)) {
+            weatherAt = stamp;
+            lastWeather = weather;
+            perform(weather === "rain" ?
+                {name:"rain", duration:3200, prop:"umbrella", effect:"rain", mood:"happy", text:"Rainy day!"} :
+                {name:"shiver", duration:2300, prop:"scarf", effect:"snow", mood:"sleepy", text:"Brrr!"});
+        } else if (night && stamp - nightAt >= 50000) {
+            nightAt = stamp;
+            perform({name:"nap", duration:4000, mood:"sleepy", effect:"sleep", text:"So sleepy..."});
+        } else if (turns % 2 === 0) { drift(); }
         else { perform(drawTrick()); }
+        if (!weather) { lastWeather = ""; }
         turns += 1;
     }
 
@@ -161,7 +298,7 @@
             window.clearTimeout(timer);
             minuteBusy = true;
             clearPull();
-            message.hidden = true;
+            decorate({mood:"determined"});
             pet.className = "approaching";
             position(target.x, target.y);
             // Resume ordinary play if the clock was refreshed or the minute was skipped.
@@ -173,9 +310,12 @@
         window.clearTimeout(minuteTimer);
         clearPull();
         minuteBusy = false;
-        message.hidden = true;
+        decorate({});
         pet.className = "roaming";
-        schedule(1000);
+        if (hourParty) {
+            hourParty = false;
+            perform({name:"celebrate", duration:2200, mood:"laughing", effect:"stars", text:"Happy new hour!"});
+        } else { schedule(1000); }
         scheduleMinute();
     }
 
@@ -200,11 +340,11 @@
         window.clearTimeout(timer);
         window.clearTimeout(minuteTimer);
         minuteBusy = true;
+        hourParty = now.getMinutes() === 0;
         clearPull();
         pet.className = target.up ? "pulling-up" : "pulling";
         position(target.x, target.y);
-        app.write(message, "Heave-ho!");
-        message.hidden = false;
+        decorate({mood:"determined", text:"Heave-ho!"});
         attachTether(target);
         if (target.dial) {
             target.dial.setAttribute("data-ghost-tug", "hand");
@@ -235,7 +375,9 @@
             window.clearTimeout(minuteTimer);
             clearPull();
             minuteBusy = false;
+            hourParty = false;
             pet.className = "";
+            decorate({});
             pet.hidden = message.hidden = true;
             return;
         }
@@ -247,8 +389,9 @@
         window.clearTimeout(minuteTimer);
         clearPull();
         minuteBusy = false;
+        hourParty = false;
         pet.className = "";
-        message.hidden = true;
+        decorate({});
         var start = waypoints()[5];
         position(start[0], start[1]);
         pet.hidden = false;
