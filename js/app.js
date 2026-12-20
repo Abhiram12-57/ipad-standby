@@ -116,6 +116,7 @@
         app.refresh();
         if (old === "clock" && next === "home") { navButtons[0].focus(); }
     }
+    app.openView = show;
     app.configure = function () { layout(); app.refresh(); };
     app.showReminder = function (text) {
         app.write(notice, text);
