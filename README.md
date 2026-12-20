@@ -35,7 +35,7 @@ In Safari, choose **Share → Add to Home Screen** and open the app from its ico
 
 ## Clock and performance
 
-The ghost companion plays automatically along the lower edge of the Dashboard and fullscreen clock. It drifts, stumbles, tumbles, dances, sneezes, bounces, hides and takes short naps before waking by itself. Tap it to surprise it with a playful reaction. Hide it using **Settings → Dashboard → Show ghost companion**. It pauses while the page is hidden and stays out of Calendar, Weather, and Settings.
+The ghost companion roams around the Dashboard and fullscreen clock. It drifts, stumbles, tumbles, dances, sneezes, bounces, hides and takes short naps before waking by itself. In fullscreen it approaches the clock shortly before each new minute and pulls the changed digits or minute hand into place. Tap it to surprise it with a playful reaction. Hide it using **Settings → Dashboard → Show ghost companion**. It pauses while the page is hidden and stays out of Calendar, Weather, and Settings.
 
 Tap the clock or its dock icon. Swipe left or right to switch among StandBy Digital, Animated Flip, Classic Static Flip, Analog, Night Clock, Minimal Clock, and Smart StandBy. Tap anywhere to reveal controls, then choose **Dashboard** to exit. The controls hide after eight seconds. Escape returns to Dashboard when using a keyboard.
 

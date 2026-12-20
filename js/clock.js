@@ -159,7 +159,10 @@
         var mode = animate && activeFace === "flip" && tick - previousTick === 1 ? s.animation : "off";
         var displayHour = s.leading ? app.pad(h) : String(h);
         var full = displayHour + ":" + app.pad(minute) + (unit === 1000 ? ":" + app.pad(second) : "") + (meridiem ? " " + meridiem : "");
-        var i;
+        var i, oldValue, newValue;
+        var changed = [];
+        var minuteChanged = animate && typeof previousTick === "number" &&
+            Math.floor(previousTick * unit / 60000) === Math.floor(now.getTime() / 60000) - 1;
         previousTick = tick;
         if (activeFace === "analog") {
             transform(hourHand, hour % 12 * 30 + minute / 2);
@@ -167,9 +170,17 @@
             if (!secondHand.hidden) { transform(secondHand, second * 6); }
         } else {
             for (i = 0; i < (secondsPair.hidden ? 4 : 6); i += 1) {
-                change(cells[i], i === 0 && !s.leading && h < 10 ? "" : text.charAt(i), mode);
+                oldValue = cells[i].firstElementChild.textContent;
+                newValue = i === 0 && !s.leading && h < 10 ? "" : text.charAt(i);
+                if (minuteChanged && i < 4 && oldValue !== newValue) {
+                    changed.push({cell:cells[i], old:oldValue});
+                }
+                change(cells[i], newValue, mode);
             }
             if (mode !== "off") { armFallback(); }
+        }
+        if (minuteChanged && app.ghostMinute) {
+            app.ghostMinute(now, changed, mode);
         }
         var visible = activeFace === "analog" ? analog : digital;
         label = (activeFace === "analog" ? "Analog clock, " : "") + full;
