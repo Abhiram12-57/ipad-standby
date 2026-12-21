@@ -410,6 +410,8 @@
             perform({name:"hello", adventure:true});
         } else if (inClock && magicShowcase.length && remaining > 14000) {
             perform({name:magicShowcase.shift(), adventure:true});
+        } else if (inClock && turns % 17 === 7 && remaining > 14000 && app.ghostLife.unlockedRoom(now)) {
+            perform({name:"room-visit", adventure:true});
         } else if (turns % 2 === 0) { drift(); }
         else {
             if (inClock && turns % 12 === 1 && remaining > 14000) {
@@ -572,7 +574,7 @@
         }
         if (!pet.hidden && lastWidth === width && lastHeight === height && lastView === viewKey) { return; }
         if (!preloaded.length) {
-            ["assets/pets/engineer-props.png", "assets/pets/engineer-adventures.png", "assets/pets/engineer-playground.png", "assets/pets/engineer-moods.png", "assets/pets/engineer-magic.png", "assets/pets/engineer-workshop.png"].forEach(function (url) {
+            ["assets/pets/engineer-props.png", "assets/pets/engineer-adventures.png", "assets/pets/engineer-playground.png", "assets/pets/engineer-moods.png", "assets/pets/engineer-magic.png", "assets/pets/engineer-workshop.png", "assets/pets/engineer-world.png"].forEach(function (url) {
                 var image = new Image();
                 image.src = url;
                 preloaded.push(image);

@@ -24,6 +24,7 @@
             ["ghostPet", "Show ghost companion", true],
             ["landing", "Default launch screen", "home", {home:"Dashboard",calendar:"Calendar",weather:"Weather",standby:"Fullscreen StandBy"}]
         ]],
+        ["Ghost life", [["ghostBirthday", "Birthday (MM-DD)", "", "month-day"], ["ghostAnniversary", "Anniversary (MM-DD)", "", "month-day"]]],
         ["Performance", [["performance", "Performance", "lite", {lite:"Ultra Lite",balanced:"Balanced",enhanced:"Enhanced"}]]]
     ];
     var key = "standby.display.v3";
@@ -73,6 +74,7 @@
         var fallback = def[2], options = def[3];
         if (typeof fallback === "boolean") { return typeof value === "boolean" ? value : fallback; }
         if (options === "time") { return app.timeValue(value) ? value : fallback; }
+        if (options === "month-day") { return typeof value === "string" && /^\d\d-\d\d$/.test(value) && app.localDate("2000-" + value, "") ? value : fallback; }
         if (options === "color-text") { return /^#[0-9a-f]{6}$/i.test(value) ? value : fallback; }
         return typeof value === "string" && Object.prototype.hasOwnProperty.call(options, value) ? value : fallback;
     }
@@ -143,7 +145,7 @@
 
     app.initSettings = function () {
         var root = app.el("settings");
-        if (root.firstChild) { return; }
+        if (root.firstChild) { if (app.ghostLife) { app.ghostLife.refreshJournal(); } return; }
         var fragment = document.createDocumentFragment();
         function section(name) {
             var group = app.make("section", "", fragment);
@@ -178,6 +180,7 @@
                 field = app.make("input", "", label);
                 if (typeof def[2] === "boolean") { field.type = "checkbox"; field.className = "switch"; decorateSwitch(field); }
                 else if (options === "time") { field.type = "time"; field.placeholder = "HH:MM"; }
+                else if (options === "month-day") { field.type = "text"; field.placeholder = "MM-DD"; field.maxLength = 5; field.size = 6; }
                 else { field.maxLength = 7; field.size = 8; }
             }
             field.id = name;
@@ -219,6 +222,20 @@
                     merge({performance:"lite",theme:"dark",dim:"0",seconds:false,face:"flip",
                         animation:"lite",showdate:false,weekday:false,meridiem:false,landing:"standby",smartWeather:false});
                     launch.checked = true;
+                });
+            }
+            if (group[0] === "Ghost life") {
+                var lifeSummary = app.make("p", "", list);
+                lifeSummary.id = "ghost-life-summary";
+                lifeSummary.className = "ghost-journal-summary";
+                var journal = app.make("pre", "", list);
+                journal.id = "ghost-journal";
+                journal.className = "ghost-journal";
+                journal.hidden = true;
+                control("ghost-journal-toggle", "Open ghost diary", list, function () {
+                    journal.hidden = !journal.hidden;
+                    app.write(this, journal.hidden ? "Open ghost diary" : "Close ghost diary");
+                    if (app.ghostLife) { app.ghostLife.refreshJournal(); }
                 });
             }
         });
@@ -286,5 +303,6 @@
         diagnostic.id = "diagnostics";
         diagnostic.className = "status";
         root.appendChild(fragment);
+        if (app.ghostLife) { app.ghostLife.refreshJournal(); }
     };
 }(window.Dashboard = {}));

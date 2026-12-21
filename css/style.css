@@ -172,16 +172,49 @@ input, textarea { min-height: 44px; padding: 7px; max-width: 100%; border: 1px s
 .world-light.night { background: radial-gradient(ellipse at 84% 90%, rgba(56,83,122,.22), transparent 50%), linear-gradient(180deg,#070d1a,#060810 74%,#111722); }
 .world-light.night:after { content: ""; position: absolute; top: 9%; left: 10%; width: 2px; height: 2px; border-radius: 50%; background: #9caac7; box-shadow: 8vw 8vh 0 #7f91af, 19vw 2vh 0 #cfdae7, 31vw 11vh 0 #576e8e, 44vw 1vh 0 #8da0c0, 57vw 10vh 0 #d4e2ec, 73vw 3vh 0 #92a4c0; }
 #ghost-world[data-phase="morning"] .morning, #ghost-world[data-phase="day"] .day, #ghost-world[data-phase="evening"] .evening, #ghost-world[data-phase="night"] .night { opacity: 1; }
+#ghost-season-light { position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: .42; pointer-events: none; }
+#ghost-world[data-season="winter"] #ghost-season-light { background: radial-gradient(ellipse at 10% 100%,rgba(112,155,209,.2),transparent 40%); }
+#ghost-world[data-season="spring"] #ghost-season-light { background: radial-gradient(ellipse at 10% 100%,rgba(102,172,111,.26),transparent 43%); }
+#ghost-world[data-season="summer"] #ghost-season-light { background: radial-gradient(ellipse at 10% 100%,rgba(220,159,61,.26),transparent 45%); }
+#ghost-world[data-season="monsoon"] #ghost-season-light { background: radial-gradient(ellipse at 10% 100%,rgba(58,137,160,.32),transparent 48%); }
+#ghost-world[data-season="autumn"] #ghost-season-light { background: radial-gradient(ellipse at 10% 100%,rgba(198,105,57,.24),transparent 45%); }
 #ghost-world:after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 11px; height: 1px; background: rgba(215,210,193,.12); }
 #ghost-station { position: absolute; width: 164px; height: 164px; right: 12px; bottom: 11px; background: url(../assets/pets/engineer-workshop.png) no-repeat 0 0; background-size: 400% 200%; }
 #ghost-world[data-phase="morning"] #ghost-station { left: 12px; right: auto; background-position: 0 0; }
 #ghost-world[data-phase="day"] #ghost-station { background-position: 33.3333% 0; }
 #ghost-world[data-phase="evening"] #ghost-station { background-position: 66.6667% 0; }
 #ghost-world[data-phase="night"] #ghost-station { background-position: 100% 0; }
+#ghost-world[data-level="3"][data-phase="morning"] #ghost-station, #ghost-world[data-level="4"][data-phase="morning"] #ghost-station { background-image: url(../assets/pets/engineer-world.png); background-size: 400% 400%; background-position: 0 100%; }
 #ghost-collection { position: absolute; left: 19px; bottom: 15px; width: 47px; height: 47px; background: url(../assets/pets/engineer-workshop.png) no-repeat 100% 100%; background-size: 400% 200%; }
 #ghost-world[data-phase="morning"] #ghost-collection { left: auto; right: 20px; }
+#ghost-world:not([data-phase="morning"]) #ghost-collection { left: auto; right: 176px; }
+#ghost-world[data-phase="morning"] #ghost-collection { left: 178px; right: auto; }
 #ghost-world[data-level="3"] #ghost-collection { background-position: 66.6667% 100%; }
 #ghost-world[data-level="4"] #ghost-collection { width: 59px; height: 59px; }
+#ghost-project { position: absolute; left: 13px; bottom: 14px; width: 132px; text-align: center; }
+#ghost-world[data-phase="morning"] #ghost-project { left: auto; right: 13px; }
+#ghost-project-art { width: 110px; height: 110px; margin: 0 auto; background: url(../assets/pets/engineer-world.png) no-repeat 0 0; background-size: 400% 400%; -webkit-transition: opacity .5s, -webkit-transform .5s; transition: opacity .5s, transform .5s; }
+#ghost-project-art[data-progress="0"] { opacity: .68; -webkit-transform: scale(.88); transform: scale(.88); }
+#ghost-project-art[data-progress="1"] { opacity: .84; -webkit-transform: scale(.94); transform: scale(.94); }
+#ghost-project-art[data-project="robot"] { background-position: 33.3333% 0; }
+#ghost-project-art[data-project="telescope-frame"] { background-position: 66.6667% 0; }
+#ghost-project-art[data-project="telescope"] { background-position: 100% 0; }
+#ghost-project-art[data-project="rocket-frame"] { background-position: 0 33.3333%; }
+#ghost-project-art[data-project="rocket"] { background-position: 33.3333% 33.3333%; }
+#ghost-project-status { font-size: 11px; color: #b6c4ca; line-height: 1.4; margin-top: 0; }
+#ghost-garden { position: absolute; bottom: 15px; left: 146px; width: 94px; height: 94px; background: url(../assets/pets/engineer-world.png) no-repeat 66.6667% 66.6667%; background-size: 400% 400%; }
+#ghost-world[data-phase="morning"] #ghost-garden { left: auto; right: 146px; }
+#ghost-garden[data-growth="island"] { background-position: 100% 66.6667%; width: 112px; height: 112px; }
+#ghost-built { position: absolute; bottom: 17px; left: 263px; width: 62px; height: 62px; background: url(../assets/pets/engineer-world.png) no-repeat 33.3333% 0; background-size: 400% 400%; }
+#ghost-world[data-phase="morning"] #ghost-built { left: auto; right: 263px; }
+#ghost-built[data-built="telescope"] { background-position: 100% 0; }
+#ghost-built[data-built="rocket"] { background-position: 33.3333% 33.3333%; }
+#ghost-world[data-season="winter"] #ghost-garden { -webkit-filter: saturate(.65) brightness(.92) hue-rotate(12deg); filter: saturate(.65) brightness(.92) hue-rotate(12deg); }
+#ghost-world[data-season="spring"] #ghost-garden { -webkit-filter: saturate(1.25); filter: saturate(1.25); }
+#ghost-world[data-season="summer"] #ghost-garden { -webkit-filter: saturate(1.12) brightness(1.08); filter: saturate(1.12) brightness(1.08); }
+#ghost-world[data-season="monsoon"] #ghost-garden:after { content: "│  │  │"; color: #8ab8d1; position: absolute; top: 0; left: 12px; font-size: 13px; opacity: .75; }
+#ghost-world[data-season="winter"] #ghost-garden:after { content: "✧  ✦"; color: #d4e9fa; position: absolute; top: 0; left: 12px; font-size: 16px; opacity: .8; }
+#ghost-world[data-season="autumn"] #ghost-garden { -webkit-filter: hue-rotate(-31deg) saturate(.9); filter: hue-rotate(-31deg) saturate(.9); }
 #ghost-life-status { position: absolute; top: 13px; left: 16px; color: #aeb6be; font-size: 12px; letter-spacing: .025em; }
 #clock[data-ghost-phase]:not([data-face="night"]) .clock-face { color: #f9f4e7; }
 #clock[data-ghost-phase]:not([data-face="night"]) .digits { text-shadow: 0 0 15px rgba(243,218,173,.18); }
@@ -189,6 +222,10 @@ input, textarea { min-height: 44px; padding: 7px; max-width: 100%; border: 1px s
 #clock[data-ghost-phase="night"]:not([data-face="night"]) .clock-face { color: #dfe4ed; }
 #clock[data-ghost-phase="night"]:not([data-face="night"]) .digits { text-shadow: 0 0 10px rgba(163,188,222,.12); }
 @media (max-height: 500px) { #ghost-station { width: 118px; height: 118px; } #ghost-life-status { font-size: 11px; } }
+@media (max-width: 520px), (max-height: 500px) { #ghost-project { width: 105px; } #ghost-project-art { width: 82px; height: 82px; } #ghost-garden { width: 66px; height: 66px; left: 114px; } #ghost-world[data-phase="morning"] #ghost-garden { right: 114px; } #ghost-garden[data-growth="island"] { width: 78px; height: 78px; } #ghost-collection { display: none; } }
+@media (max-width: 520px) { #ghost-built { display: none; } }
+.ghost-journal-summary { padding: 12px 14px; color: inherit; font-size: 14px; line-height: 1.5; }
+.ghost-journal { margin: 0 12px 12px; padding: 12px; max-height: 300px; overflow: auto; white-space: pre-wrap; font: 13px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color: inherit; background: rgba(127,127,127,.1); border-radius: 8px; }
 #ghost-pet { position: absolute; z-index: 1; top: 0; left: 0; width: 96px; }
 #ghost-pet.roaming { -webkit-transition: -webkit-transform 3s ease-in-out; transition: transform 3s ease-in-out; }
 #ghost-pet.approaching { -webkit-transition: -webkit-transform 1.35s cubic-bezier(.2,.8,.35,1); transition: transform 1.35s cubic-bezier(.2,.8,.35,1); }
@@ -258,6 +295,25 @@ input, textarea { min-height: 44px; padding: 7px; max-width: 100%; border: 1px s
 .ghost-scene[data-scene="comet"] { background: none; }
 .ghost-scene[data-scene="comet"]:before { content: "✦"; position: absolute; color: #fff0be; font-size: 58px; line-height: 1; -webkit-animation: ghost-comet 2.3s ease-in-out both; animation: ghost-comet 2.3s ease-in-out both; }
 .ghost-scene[data-scene="cauldron"] { background-image: url(../assets/pets/engineer-magic.png); background-size: 300% 200%; background-position: 50% 100%; -webkit-animation: ghost-cauldron 1.1s ease-in-out 2; animation: ghost-cauldron 1.1s ease-in-out 2; }
+.ghost-scene[data-scene="robot-frame"], .ghost-scene[data-scene="robot"], .ghost-scene[data-scene="telescope-frame"], .ghost-scene[data-scene="telescope"], .ghost-scene[data-scene="rocket-frame"], .ghost-scene[data-scene="rocket"], .ghost-scene[data-scene="gears"], .ghost-scene[data-scene="vault-door"], .ghost-scene[data-scene="guardian-ghost"], .ghost-scene[data-scene="guardian-owl"], .ghost-scene[data-scene="sprout"], .ghost-scene[data-scene="island"], .ghost-scene[data-scene="cake"], .ghost-scene[data-scene="star-chart"], .ghost-scene[data-scene="crystal"] { background-image: url(../assets/pets/engineer-world.png); background-size: 400% 400%; -webkit-animation: ghost-scene-in .65s ease-out; animation: ghost-scene-in .65s ease-out; }
+.ghost-scene[data-scene="robot-frame"] { background-position: 0 0; }
+.ghost-scene[data-scene="robot"] { background-position: 33.3333% 0; }
+.ghost-scene[data-scene="telescope-frame"] { background-position: 66.6667% 0; }
+.ghost-scene[data-scene="telescope"] { background-position: 100% 0; }
+.ghost-scene[data-scene="rocket-frame"] { background-position: 0 33.3333%; }
+.ghost-scene[data-scene="rocket"] { background-position: 33.3333% 33.3333%; }
+.ghost-scene[data-scene="gears"] { background-position: 66.6667% 33.3333%; -webkit-animation: ghost-gear-work 2s linear 2; animation: ghost-gear-work 2s linear 2; }
+#app[data-ghost-hide] .ghost-scene[data-scene="gears"] { z-index: 0; }
+.ghost-scene[data-scene="vault-door"] { background-position: 100% 33.3333%; }
+.ghost-scene[data-scene="guardian-ghost"] { background-position: 0 66.6667%; -webkit-animation: ghost-float 1s ease-in-out 2; animation: ghost-float 1s ease-in-out 2; }
+.ghost-scene[data-scene="guardian-owl"] { background-position: 33.3333% 66.6667%; -webkit-animation: ghost-float 1s ease-in-out 2; animation: ghost-float 1s ease-in-out 2; }
+.ghost-scene[data-scene="sprout"] { background-position: 66.6667% 66.6667%; }
+.ghost-scene[data-scene="island"] { background-position: 100% 66.6667%; }
+.ghost-scene[data-scene="cake"] { background-position: 33.3333% 100%; }
+.ghost-scene[data-scene="star-chart"] { background-position: 66.6667% 100%; }
+.ghost-scene[data-scene="crystal"] { background-position: 100% 100%; }
+@-webkit-keyframes ghost-gear-work { 50% { -webkit-transform: rotate(10deg); } }
+@keyframes ghost-gear-work { 50% { transform: rotate(10deg); } }
 .ghost-scene[data-scene="clone-pop"], .ghost-scene[data-scene="clone-left"], .ghost-scene[data-scene="clone-right"], .ghost-scene[data-scene="clone-merge"] { width: 96px; height: 96px; background-image: url(../assets/pets/engineer-moods.png); background-size: 600% 100%; background-position: 100% 0; }
 .ghost-scene[data-scene="clone-pop"] { -webkit-animation: ghost-clone-pop 1.6s ease-in-out; animation: ghost-clone-pop 1.6s ease-in-out; }
 .ghost-scene[data-scene="clone-left"] { background-position: 20% 0; -webkit-animation: ghost-clone-left 1.6s ease-in-out; animation: ghost-clone-left 1.6s ease-in-out; }

@@ -1,7 +1,7 @@
 (function (app) {
     "use strict";
 
-    app.ghostPlaygroundTricks = ["vacuum", "portal", "house", "dragon", "treasure", "music", "dream", "olympics", "antigravity", "kite", "machine", "fourthwall", "shape-shift", "clones", "potions"];
+    app.ghostPlaygroundTricks = ["vacuum", "portal", "house", "dragon", "treasure", "music", "dream", "olympics", "antigravity", "kite", "machine", "fourthwall", "shape-shift", "clones", "potions", "mechanical"];
     var potionDeck = [], lastPotion;
 
     function drawPotion() {
@@ -67,6 +67,75 @@
             return [
                 {name:"engineer-ready", duration:1400, point:middle, mood:"startled", prop:"engineer-watch", text:"Another day together!"},
                 {name:"celebrate", duration:2400, mood:"laughing", prop:"engineer-watch", effect:"stars", text:"A new keepsake!"}
+            ];
+        }
+
+        if (name === "life-project") {
+            var project = app.ghostLife.projectInfo(new Date());
+            corner = point(width * .58, height - 158);
+            partner = point(corner[0] - 112, corner[1]);
+            return [
+                {name:"build", duration:1700, point:partner, mood:"determined", prop:"engineer-wrench", scene:scene(project.art, corner), text:"Today's project: " + project.name},
+                {name:"repair", duration:2200, mood:"determined", prop:"engineer-wrench", scene:scene(project.art, corner), effect:"stars", text:"Fitting the pieces..."},
+                {name:"celebrate", duration:2100, mood:"laughing", scene:scene(project.nextArt, corner), effect:"stars", text:project.progress + 1 === project.days ? "It's finished!" : "One step closer!"}
+            ];
+        }
+        if (name === "mechanical") {
+            var target = app.el("analog").hidden ? app.el("digits").getElementsByClassName("digit")[3] : app.el("analog");
+            var targetRect = target.getBoundingClientRect(), shellRect = app.el("app").getBoundingClientRect();
+            corner = point(targetRect.left - shellRect.left + targetRect.width / 2 - 48, targetRect.top - shellRect.top + targetRect.height / 2 - 48);
+            partner = point(corner[0] - 100, corner[1]);
+            return [
+                {name:"chase", duration:1400, point:partner, mood:"determined", scene:scene("vault-door", corner), text:"Inside the clock..."},
+                {name:"repair", duration:2200, mood:"determined", prop:"engineer-wrench", scene:scene("gears", corner), behind:true, effect:"stars", text:"Checking the hidden gears."},
+                {name:"celebrate", duration:1700, mood:"laughing", scene:scene("gears", corner), text:"Tick-tock!"}
+            ];
+        }
+        if (name === "life-discovery" || name === "room-visit") {
+            var discovery = name === "life-discovery" ? app.ghostLife.discoveryInfo(new Date()) : app.ghostLife.unlockedRoom(new Date());
+            if (!discovery) { return [{name:"sit", duration:1000, mood:"happy"}]; }
+            corner = point(width * .63, height * .28);
+            partner = point(corner[0] - 100, corner[1]);
+            return [
+                {name:"confused", duration:1500, point:partner, mood:name === "life-discovery" ? "startled" : "happy", scene:scene("vault-door", corner), text:name === "life-discovery" ? "A hidden door?" : "Back to a secret room."},
+                {name:"magic", duration:1700, mood:"determined", prop:"engineer-watch", scene:scene("vault-door", corner), effect:"stars", text:"Unlocking it..."},
+                {name:"reappear", duration:2200, mood:"laughing", scene:scene(discovery.artifact, corner), effect:"stars", text:name === "life-discovery" ? "Discovered: " + discovery.name + "!" : "Welcome back, " + discovery.name.toLowerCase() + "!"}
+            ];
+        }
+        if (name === "life-guardian") {
+            var visitor = app.ghostLife.guardianKind(new Date());
+            corner = point(width * .68, height * .36);
+            partner = point(corner[0] - 112, corner[1]);
+            return [
+                {name:"chase", duration:1400, point:partner, mood:"startled", scene:scene(visitor, corner), text:"A guardian of time!"},
+                {name:"visit", duration:2200, mood:"happy", prop:"engineer-watch", scene:scene(visitor, corner), effect:"stars", text:"Sharing a clock story."},
+                {name:"laugh", duration:1400, mood:"laughing", scene:scene(visitor, corner), effect:"hearts", text:"Until next time, friend."}
+            ];
+        }
+        if (name === "life-special") {
+            var special = app.ghostLife.specialLabel(new Date());
+            corner = point(width / 2 + 80, height - 158);
+            return [
+                {name:"visit", duration:1500, point:point(corner[0] - 112, corner[1]), mood:"laughing", scene:scene("cake", corner), text:"Happy " + special + "!"},
+                {name:"celebrate", duration:2400, mood:"laughing", prop:"gift", scene:scene("cake", corner), effect:"stars", fireworks:true, text:"A little celebration for you!"}
+            ];
+        }
+        if (name === "life-watch") {
+            return [
+                {name:"yawn", duration:1400, point:point(width - 155, height - 150), mood:"sleepy", prop:"engineer-lantern", text:"Night watch."},
+                {name:"chase", duration:1600, point:point(width * .2, height * .18), mood:"happy", prop:"engineer-lantern"},
+                {name:"fish", duration:2600, mood:"happy", scene:scene("star-chart", point(width * .35, height * .16)), effect:"stars", text:"The stars are still awake."},
+                {name:"yawn", duration:1400, point:point(width - 140, height - 140), mood:"sleepy", text:"Back to my pod."}
+            ];
+        }
+        if (name === "life-garden") {
+            var gardenSeason = app.ghostLife.season(new Date());
+            var gardenKind = app.ghostLife.gardenKind(new Date()) || "sprout";
+            corner = point(width * .27, height - 158);
+            return [
+                {name:"build", duration:1400, point:point(corner[0] - 90, corner[1]), mood:"happy", scene:scene(gardenKind, corner), text:"Garden check."},
+                {name:"repair", duration:2000, mood:"determined", prop:gardenSeason === "winter" ? "engineer-lantern" : "umbrella", scene:scene(gardenKind, corner), effect:"stars", text:"A little care every day."},
+                {name:"sit", duration:2000, mood:"laughing", scene:scene(gardenKind, corner), effect:"hearts", text:"Growing together."}
             ];
         }
 
