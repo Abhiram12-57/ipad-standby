@@ -31,6 +31,45 @@
         var corner, partner, entrance, exit, outfit;
         function scene(kind, where) { return {kind:kind, point:where}; }
 
+        if (name === "life-morning") {
+            return [
+                {name:"wake-up", duration:1500, point:point(147, height - 158), mood:"sleepy", text:"Morning, partner."},
+                {name:"breakfast", duration:2400, mood:"happy", prop:"engineer-breakfast", text:"Fuel for the day."},
+                {name:"engineer-ready", duration:1800, mood:"determined", prop:"engineer-wrench", effect:"stars", text:"Let's get to work!"}
+            ];
+        }
+        if (name === "life-day" || name === "life-evening") {
+            var minute = app.el("analog").hidden ? app.el("digits").getElementsByClassName("digit")[3] : app.el("analog");
+            var rect = minute.getBoundingClientRect(), base = app.el("app").getBoundingClientRect();
+            var bottomDigit = point(rect.left - base.left + rect.width / 2 - 48, rect.bottom - base.top - 38);
+            var topDigit = point(bottomDigit[0], rect.top - base.top - 70);
+            return name === "life-day" ? [
+                {name:"engineer-ready", duration:1300, point:point(width - 228, height - 158), mood:"determined", prop:"engineer-wrench", text:"Clock maintenance."},
+                {name:"climb", duration:1500, point:bottomDigit, mood:"determined", prop:"engineer-wrench"},
+                {name:"climb", duration:1500, point:topDigit, mood:"determined", prop:"engineer-wrench", text:"Up we go!"},
+                {name:"repair", duration:2100, mood:"laughing", prop:"engineer-wrench", effect:"stars", text:"Running smoothly."}
+            ] : [
+                {name:"engineer-ready", duration:1400, point:point(width - 230, height - 158), mood:"happy", prop:"engineer-lantern", text:"Evening shift."},
+                {name:"winch-work", duration:1900, mood:"determined", prop:"engineer-wrench", effect:"stars", text:"Checking the gears."},
+                {name:"sit", duration:2200, mood:"happy", prop:"engineer-lantern", text:"A good day's work."}
+            ];
+        }
+        if (name === "life-night" || name === "life-rest") {
+            var bed = point(width - 140, height - 140);
+            return name === "life-night" ? [
+                {name:"yawn", duration:1500, point:bed, mood:"sleepy", text:"Time to recharge."},
+                {name:"sleep-bed", duration:3600, mood:"sleepy", effect:"sleep", text:"Goodnight, partner."}
+            ] : [
+                {name:"sleep-bed", duration:23000, point:bed, mood:"sleepy", effect:"sleep"}
+            ];
+        }
+        if (name === "life-milestone") {
+            return [
+                {name:"engineer-ready", duration:1400, point:middle, mood:"startled", prop:"engineer-watch", text:"Another day together!"},
+                {name:"celebrate", duration:2400, mood:"laughing", prop:"engineer-watch", effect:"stars", text:"A new keepsake!"}
+            ];
+        }
+
         if (name === "shape-shift") {
             return [
                 {name:"magic", duration:1400, point:middle, mood:"determined", prop:"wand", effect:"stars", text:"Shapeshifter spell!"},

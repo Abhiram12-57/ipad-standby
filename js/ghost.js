@@ -19,7 +19,7 @@
     var timer, minuteTimer, lastWidth, lastHeight, lastView;
     var x = 0, y = 0, turns = 0, direction = 1, minuteBusy = false;
     var weatherAt = 0, lastWeather = "", nightAt = 0, hourParty = false, midnightParty = false;
-    var personality = "playful", lastPersonality = "", greeted = false;
+    var personality = "playful", greeted = false;
     var preloaded = [];
     var magicShowcase = ["shape-shift", "clones", "potions"];
     var rareKey = "standby.ghost.rare.v1", rareState = app.read(rareKey, null);
@@ -317,7 +317,7 @@
         }
     }
 
-    function perform(action) {
+    function perform(action, tapped) {
         window.clearTimeout(timer);
         var steps = action.adventure ? adventures(action.name) : [action];
         function stepAt(index) {
@@ -326,6 +326,7 @@
             if (!step) {
                 pet.className = "roaming";
                 decorate({});
+                app.ghostLife.record(action.name, tapped);
                 schedule(620 + Math.round(Math.random() * 900));
                 return;
             }
@@ -381,34 +382,41 @@
         if (!active() || minuteBusy) { return; }
         var now = new Date(), stamp = now.getTime();
         var weather = app.ghostWeather(stamp);
-        var time = app.pad(now.getHours()) + ":" + app.pad(now.getMinutes());
-        var start = app.settings.nightstart, end = app.settings.nightend;
-        var night = start < end ? time >= start && time < end : start !== end && (time >= start || time < end);
-        var surprise, trick;
-        personality = night ? "sleepy" : now.getHours() < 12 ? "curious" : now.getHours() < 18 ? "mischievous" : "playful";
+        var phase = app.ghostLife.phase(now), night = phase === "night", inClock = app.view() === "clock";
+        var remaining = 60000 - stamp % 60000;
+        var surprise, trick, favorite, routine;
+        app.ghostLife.sync(now, inClock);
+        routine = inClock && remaining > 14000 ? app.ghostLife.routine(now) : "";
+        personality = night ? "sleepy" : phase === "morning" ? "curious" : phase === "day" ? "mischievous" : "playful";
         pet.setAttribute("data-personality", personality);
-        if (weather && (weather !== lastWeather || stamp - weatherAt >= 180000)) {
+        if (weather && !night && (weather !== lastWeather || stamp - weatherAt >= 180000)) {
             weatherAt = stamp;
             lastWeather = weather;
             perform(weather === "wind" ? {name:"kite", adventure:true} : weather === "rain" ?
                 {name:"rain", duration:3200, prop:"umbrella", effect:"rain", mood:"happy", text:"Rainy day!"} :
                 {name:"shiver", duration:2300, prop:"scarf", effect:"snow", mood:"sleepy", text:"Brrr!"});
-        } else if (night && stamp - nightAt >= 50000) {
-            nightAt = stamp;
-            perform({name:"dream", adventure:true});
-        } else if (!greeted && app.view() === "clock") {
+        } else if (routine) {
+            if (routine === "life-night") { nightAt = stamp; }
+            perform({name:routine, adventure:true});
+        } else if (!night && (surprise = rareAdventure(now))) {
+            perform(surprise);
+        } else if (night && inClock) {
+            if (stamp - nightAt >= 180000 && remaining > 14000) {
+                nightAt = stamp;
+                perform({name:"dream", adventure:true});
+            } else { perform({name:"life-rest", adventure:true}); }
+        } else if (!greeted && inClock) {
             greeted = true;
             perform({name:"hello", adventure:true});
-        } else if ((surprise = rareAdventure(now))) {
-            perform(surprise);
-        } else if (lastPersonality !== personality) {
-            lastPersonality = personality;
-            perform({name:personality === "mischievous" ? "crack" : "cook", adventure:true});
-        } else if (app.view() === "clock" && magicShowcase.length && 60000 - stamp % 60000 > 14000) {
+        } else if (inClock && magicShowcase.length && remaining > 14000) {
             perform({name:magicShowcase.shift(), adventure:true});
         } else if (turns % 2 === 0) { drift(); }
         else {
-            trick = drawTrick();
+            if (inClock && turns % 12 === 1 && remaining > 14000) {
+                favorite = app.ghostLife.favorite();
+                trick = tricks.filter(function (item) { return item.name === favorite; })[0];
+            }
+            trick = trick || drawTrick();
             // Let the longer magic stories finish before the next clock pull.
             if (app.view() === "clock" && (trick.name === "shape-shift" || trick.name === "clones" || trick.name === "potions") && 60000 - stamp % 60000 <= 14000) {
                 deck.push(trick);
@@ -507,6 +515,7 @@
 
     app.ghostMinute = function (now, changed, mode) {
         if (!active() || app.view() !== "clock") { return; }
+        app.ghostLife.sync(now, true);
         var target = targetFor(now);
         if (!target) { return; }
         window.clearTimeout(timer);
@@ -548,6 +557,7 @@
         var width = window.innerWidth || document.documentElement.clientWidth;
         var height = window.innerHeight || document.documentElement.clientHeight;
         var viewKey = view + ":" + app.settings.face;
+        app.ghostLife.sync(new Date(), visible && view === "clock");
         if (!visible) {
             window.clearTimeout(timer);
             window.clearTimeout(minuteTimer);
@@ -562,7 +572,7 @@
         }
         if (!pet.hidden && lastWidth === width && lastHeight === height && lastView === viewKey) { return; }
         if (!preloaded.length) {
-            ["assets/pets/ghost-props.png", "assets/pets/ghost-adventures.png", "assets/pets/ghost-playground.png", "assets/pets/ghost-magic.png"].forEach(function (url) {
+            ["assets/pets/engineer-props.png", "assets/pets/engineer-adventures.png", "assets/pets/engineer-playground.png", "assets/pets/engineer-moods.png", "assets/pets/engineer-magic.png", "assets/pets/engineer-workshop.png"].forEach(function (url) {
                 var image = new Image();
                 image.src = url;
                 preloaded.push(image);
@@ -587,6 +597,6 @@
     };
 
     touch.onclick = function () {
-        if (!minuteBusy) { perform(drawTrick()); }
+        if (!minuteBusy) { perform(drawTrick(), true); }
     };
 }(window.Dashboard));

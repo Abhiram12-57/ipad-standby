@@ -41,6 +41,8 @@ Playground scenes also include vacuuming, linked portals, a decorated cottage, a
 
 The ghost can also shape-shift into a ghost cat, slime, bat and cloud, chase its accidental copies, and mix unpredictable potions. The potion effects include giant, tiny, rainbow, upside-down, slime and clone surprises. Each effect clears automatically, and the minute-change pull takes priority over an adventure.
 
+The ghost engineer world uses smooth illustrated expressions, props and transformations. Fullscreen lighting and the tiny workshop follow your local morning, afternoon, evening and configured night hours. It has breakfast, services the clock, winds down and sleeps in a pod at night, waking for each minute change. Its age advances by real calendar days from the first visit, with daily routines, adventure history, favorites and keepsake milestones saved locally on this browser. Returning after time away advances the calendar age while only completed adventures enter its history.
+
 Tap the clock or its dock icon. Swipe left or right to switch among StandBy Digital, Animated Flip, Classic Static Flip, Analog, Night Clock, Minimal Clock, and Smart StandBy. Tap anywhere to reveal controls, then choose **Dashboard** to exit. The controls hide after eight seconds. Escape returns to Dashboard when using a keyboard.
 
 - Animated Flip has Off, Lite (250 ms), and Realistic (440 ms). Only changed numerals fold. Static Flip always changes instantly. Settings includes a preview.

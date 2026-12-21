@@ -221,9 +221,9 @@
         }
         return false;
     }
-    function navClick() {
+    function navClick(event) {
         show(this.getAttribute("data-view"));
-        if (view === "clock" && touch && clockError.hidden) { touch.focus(); }
+        if (view === "clock" && touch && clockError.hidden && (!event || event.detail === 0)) { touch.focus(); }
     }
     var n;
     for (n = 0; n < navButtons.length; n += 1) { navButtons[n].onclick = navClick; }
