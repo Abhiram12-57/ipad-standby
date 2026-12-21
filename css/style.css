@@ -216,6 +216,16 @@ input, textarea { min-height: 44px; padding: 7px; max-width: 100%; border: 1px s
 #ghost-world[data-season="winter"] #ghost-garden:after { content: "✧  ✦"; color: #d4e9fa; position: absolute; top: 0; left: 12px; font-size: 16px; opacity: .8; }
 #ghost-world[data-season="autumn"] #ghost-garden { -webkit-filter: hue-rotate(-31deg) saturate(.9); filter: hue-rotate(-31deg) saturate(.9); }
 #ghost-life-status { position: absolute; top: 13px; left: 16px; color: #aeb6be; font-size: 12px; letter-spacing: .025em; }
+#ghost-costume-status { position: absolute; top: 13px; right: 16px; max-width: 46%; color: #cfdae1; font-size: 12px; text-align: right; line-height: 1.35; }
+#ghost-costume-glow { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; opacity: .42; }
+#ghost-world[data-costume-theme="ice"] #ghost-costume-glow, #ghost-world[data-costume-theme="water"] #ghost-costume-glow, #ghost-world[data-costume-theme="moon"] #ghost-costume-glow { background: radial-gradient(ellipse at 76% 0%,rgba(126,189,245,.23),transparent 52%); }
+#ghost-world[data-costume-theme="thunder"] #ghost-costume-glow, #ghost-world[data-costume-theme="arcane"] #ghost-costume-glow, #ghost-world[data-costume-theme="cosmic"] #ghost-costume-glow { background: radial-gradient(ellipse at 76% 0%,rgba(140,104,229,.29),transparent 55%); }
+#ghost-world[data-costume-theme="flame"] #ghost-costume-glow, #ghost-world[data-costume-theme="force"] #ghost-costume-glow { background: radial-gradient(ellipse at 76% 0%,rgba(238,102,55,.23),transparent 55%); }
+#ghost-world[data-costume-theme="runes"] #ghost-costume-glow, #ghost-world[data-costume-theme="nature"] #ghost-costume-glow, #ghost-world[data-costume-theme="illusion"] #ghost-costume-glow, #ghost-world[data-costume-theme="code"] #ghost-costume-glow { background: radial-gradient(ellipse at 76% 0%,rgba(84,193,115,.24),transparent 55%); }
+#ghost-world[data-costume-theme="tech"] #ghost-costume-glow, #ghost-world[data-costume-theme="wind"] #ghost-costume-glow { background: radial-gradient(ellipse at 76% 0%,rgba(54,195,209,.25),transparent 55%); }
+#ghost-world[data-costume-theme="earth"] #ghost-costume-glow, #ghost-world[data-costume-theme="explore"] #ghost-costume-glow { background: radial-gradient(ellipse at 76% 0%,rgba(216,166,82,.23),transparent 55%); }
+#ghost-world[data-costume-theme="shadow"] #ghost-costume-glow, #ghost-world[data-costume-theme="web"] #ghost-costume-glow { background: radial-gradient(ellipse at 76% 0%,rgba(110,121,190,.22),transparent 55%); }
+@media (max-width: 520px) { #ghost-costume-status { top: 31px; max-width: 70%; } }
 #clock[data-ghost-phase]:not([data-face="night"]) .clock-face { color: #f9f4e7; }
 #clock[data-ghost-phase]:not([data-face="night"]) .digits { text-shadow: 0 0 15px rgba(243,218,173,.18); }
 #clock[data-ghost-phase="day"]:not([data-face="night"]) .digits { text-shadow: 0 0 11px rgba(161,228,227,.15); }
@@ -226,6 +236,10 @@ input, textarea { min-height: 44px; padding: 7px; max-width: 100%; border: 1px s
 @media (max-width: 520px) { #ghost-built { display: none; } }
 .ghost-journal-summary { padding: 12px 14px; color: inherit; font-size: 14px; line-height: 1.5; }
 .ghost-journal { margin: 0 12px 12px; padding: 12px; max-height: 300px; overflow: auto; white-space: pre-wrap; font: 13px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color: inherit; background: rgba(127,127,127,.1); border-radius: 8px; }
+#ghostCostume { max-width: 73%; min-width: 0; text-overflow: ellipsis; }
+.wardrobe-preview-box { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 8px 0 14px; gap: 12px; }
+.wardrobe-preview { width: 128px; height: 128px; -webkit-flex: 0 0 128px; flex: 0 0 128px; background: url(../assets/pets/engineer-moods.png) no-repeat 0 0; background-size: 600% 100%; }
+#wardrobe-preview-label { margin-left: 12px; font-size: 14px; line-height: 1.4; }
 #ghost-pet { position: absolute; z-index: 1; top: 0; left: 0; width: 96px; }
 #ghost-pet.roaming { -webkit-transition: -webkit-transform 3s ease-in-out; transition: transform 3s ease-in-out; }
 #ghost-pet.approaching { -webkit-transition: -webkit-transform 1.35s cubic-bezier(.2,.8,.35,1); transition: transform 1.35s cubic-bezier(.2,.8,.35,1); }
@@ -241,6 +255,7 @@ input, textarea { min-height: 44px; padding: 7px; max-width: 100%; border: 1px s
 #ghost-face[data-form="slime"] { background-position: 50% 0; }
 #ghost-face[data-form="bat"] { background-position: 100% 0; }
 #ghost-face[data-form="cloud"] { background-position: 0 100%; }
+#ghost-face[data-costume]:not([data-costume="engineer"]) { width: 108px; height: 108px; margin: -6px; }
 #ghost-prop { position: absolute; width: 76px; height: 76px; background: url(../assets/pets/engineer-props.png) no-repeat 0 0; background-size: 600% 100%; image-rendering: auto; pointer-events: none; }
 #ghost-prop[data-prop="umbrella"] { top: -38px; left: 28px; width: 88px; height: 88px; }
 #ghost-prop[data-prop="plane"] { background-position: 20% 0; top: 23px; left: -8px; width: 112px; height: 112px; }
@@ -350,6 +365,25 @@ input, textarea { min-height: 44px; padding: 7px; max-width: 100%; border: 1px s
 #ghost-effect[data-effect="bubbles"]:after { color: #e0b7ff; -webkit-animation-delay: .25s; animation-delay: .25s; }
 #ghost-effect[data-effect="rainbow"]:before { content: "✦"; color: #ff9aca; }
 #ghost-effect[data-effect="rainbow"]:after { content: "✦"; color: #8ce9de; }
+#ghost-effect[data-effect^="wardrobe-"]:before, #ghost-effect[data-effect^="wardrobe-"]:after { font-size: 29px; -webkit-animation: ghost-effect .85s ease-in-out 3; animation: ghost-effect .85s ease-in-out 3; }
+#ghost-effect[data-effect="wardrobe-thunder"]:before, #ghost-effect[data-effect="wardrobe-thunder"]:after { content: "ϟ"; color: #b5caff; font-size: 35px; }
+#ghost-effect[data-effect="wardrobe-ice"]:before, #ghost-effect[data-effect="wardrobe-ice"]:after { content: "❄"; color: #9fe9ff; }
+#ghost-effect[data-effect="wardrobe-flame"]:before, #ghost-effect[data-effect="wardrobe-flame"]:after { content: "✹"; color: #ffb16e; }
+#ghost-effect[data-effect="wardrobe-tech"]:before, #ghost-effect[data-effect="wardrobe-tech"]:after { content: "◈"; color: #9af2ff; }
+#ghost-effect[data-effect="wardrobe-web"]:before, #ghost-effect[data-effect="wardrobe-web"]:after { content: "〰"; color: #eef3fa; }
+#ghost-effect[data-effect="wardrobe-shadow"]:before, #ghost-effect[data-effect="wardrobe-shadow"]:after { content: "✧"; color: #acb4da; }
+#ghost-effect[data-effect="wardrobe-arcane"]:before, #ghost-effect[data-effect="wardrobe-arcane"]:after { content: "◎"; color: #f1c77d; }
+#ghost-effect[data-effect="wardrobe-runes"]:before, #ghost-effect[data-effect="wardrobe-runes"]:after { content: "◇"; color: #9de5a2; }
+#ghost-effect[data-effect="wardrobe-illusion"]:before, #ghost-effect[data-effect="wardrobe-illusion"]:after { content: "✦"; color: #a4dd82; }
+#ghost-effect[data-effect="wardrobe-cosmic"]:before, #ghost-effect[data-effect="wardrobe-cosmic"]:after { content: "✦"; color: #d7c7ff; }
+#ghost-effect[data-effect="wardrobe-moon"]:before, #ghost-effect[data-effect="wardrobe-moon"]:after { content: "☾"; color: #e7eef5; }
+#ghost-effect[data-effect="wardrobe-water"]:before, #ghost-effect[data-effect="wardrobe-water"]:after { content: "◉"; color: #90d9f7; }
+#ghost-effect[data-effect="wardrobe-wind"]:before, #ghost-effect[data-effect="wardrobe-wind"]:after { content: "≋"; color: #a5e9db; }
+#ghost-effect[data-effect="wardrobe-earth"]:before, #ghost-effect[data-effect="wardrobe-earth"]:after { content: "◆"; color: #dcb477; }
+#ghost-effect[data-effect="wardrobe-nature"]:before, #ghost-effect[data-effect="wardrobe-nature"]:after { content: "✤"; color: #b1df87; }
+#ghost-effect[data-effect="wardrobe-force"]:before, #ghost-effect[data-effect="wardrobe-force"]:after { content: "◎"; color: #fa907d; }
+#ghost-effect[data-effect="wardrobe-code"]:before, #ghost-effect[data-effect="wardrobe-code"]:after { content: "01"; color: #91eda4; font-size: 17px; }
+#ghost-effect[data-effect="wardrobe-explore"]:before, #ghost-effect[data-effect="wardrobe-explore"]:after { content: "✦"; color: #e9c383; }
 #ghost-pet.adventure { -webkit-transition: -webkit-transform 1.2s cubic-bezier(.22,.75,.28,1); transition: transform 1.2s cubic-bezier(.22,.75,.28,1); }
 #ghost-pet.falling { -webkit-transition: -webkit-transform .75s cubic-bezier(.5,.03,.92,.65); transition: transform .75s cubic-bezier(.5,.03,.92,.65); }
 #ghost-pet.flying { -webkit-transition: -webkit-transform 2.65s cubic-bezier(.28,.04,.3,1); transition: transform 2.65s cubic-bezier(.28,.04,.3,1); }
@@ -415,6 +449,29 @@ input, textarea { min-height: 44px; padding: 7px; max-width: 100%; border: 1px s
 #ghost-pet.potion-tiny #ghost-face { -webkit-animation: ghost-tiny 2.6s ease-in-out both; animation: ghost-tiny 2.6s ease-in-out both; }
 #ghost-pet.potion-rainbow #ghost-face { -webkit-animation: ghost-rainbow 2.6s linear both; animation: ghost-rainbow 2.6s linear both; }
 #ghost-pet.potion-reverse #ghost-face { -webkit-animation: ghost-antigravity 2.6s ease-in-out both; animation: ghost-antigravity 2.6s ease-in-out both; }
+#ghost-pet.wardrobe-charge #ghost-face { -webkit-animation: ghost-power-charge 1.45s ease-in-out; animation: ghost-power-charge 1.45s ease-in-out; }
+#ghost-pet.wardrobe-land #ghost-face { -webkit-animation: ghost-bounce .65s ease-in-out 2; animation: ghost-bounce .65s ease-in-out 2; }
+#ghost-pet.power-thunder #ghost-face, #ghost-pet.power-earth #ghost-face { -webkit-animation: ghost-power-impact .85s ease-in-out 3; animation: ghost-power-impact .85s ease-in-out 3; }
+#ghost-pet.power-tech #ghost-face, #ghost-pet.power-cosmic #ghost-face, #ghost-pet.power-wind #ghost-face, #ghost-pet.power-water #ghost-face, #ghost-pet.power-moon #ghost-face, #ghost-pet.power-force #ghost-face { -webkit-animation: ghost-power-flight .85s ease-in-out 3; animation: ghost-power-flight .85s ease-in-out 3; }
+#ghost-pet.power-web #ghost-face { -webkit-animation: ghost-power-web .85s ease-in-out 3; animation: ghost-power-web .85s ease-in-out 3; }
+#ghost-pet.power-shadow #ghost-face, #ghost-pet.power-code #ghost-face { -webkit-animation: ghost-power-dash .55s ease-in-out 3; animation: ghost-power-dash .55s ease-in-out 3; }
+#ghost-pet.power-arcane #ghost-face, #ghost-pet.power-runes #ghost-face, #ghost-pet.power-illusion #ghost-face { -webkit-animation: ghost-power-magic .85s ease-in-out 3; animation: ghost-power-magic .85s ease-in-out 3; }
+#ghost-pet.power-flame #ghost-face, #ghost-pet.power-ice #ghost-face, #ghost-pet.power-nature #ghost-face { -webkit-animation: ghost-power-element .85s ease-in-out 3; animation: ghost-power-element .85s ease-in-out 3; }
+#ghost-pet.power-explore #ghost-face { -webkit-animation: ghost-climb .5s ease-in-out 3; animation: ghost-climb .5s ease-in-out 3; }
+@-webkit-keyframes ghost-power-charge { 25% { -webkit-transform: scale(.9) translateY(5px); } 65% { -webkit-transform: translateY(-12px) scale(1.2); } }
+@keyframes ghost-power-charge { 25% { transform: scale(.9) translateY(5px); } 65% { transform: translateY(-12px) scale(1.2); } }
+@-webkit-keyframes ghost-power-impact { 20% { -webkit-transform: translateY(-25px) rotate(-12deg); } 48% { -webkit-transform: translateY(12px) scale(1.18,.84); } 74% { -webkit-transform: translateY(-7px); } }
+@keyframes ghost-power-impact { 20% { transform: translateY(-25px) rotate(-12deg); } 48% { transform: translateY(12px) scale(1.18,.84); } 74% { transform: translateY(-7px); } }
+@-webkit-keyframes ghost-power-flight { 30% { -webkit-transform: translateY(-15px) rotate(-10deg) scale(1.05); } 72% { -webkit-transform: translateY(8px) rotate(8deg); } }
+@keyframes ghost-power-flight { 30% { transform: translateY(-15px) rotate(-10deg) scale(1.05); } 72% { transform: translateY(8px) rotate(8deg); } }
+@-webkit-keyframes ghost-power-web { 25% { -webkit-transform: translateY(-15px) rotate(-24deg); } 75% { -webkit-transform: translateY(12px) rotate(24deg); } }
+@keyframes ghost-power-web { 25% { transform: translateY(-15px) rotate(-24deg); } 75% { transform: translateY(12px) rotate(24deg); } }
+@-webkit-keyframes ghost-power-dash { 25% { opacity: .55; -webkit-transform: translateX(16px) scale(1.12,.91); } 65% { opacity: 1; -webkit-transform: translateX(-9px); } }
+@keyframes ghost-power-dash { 25% { opacity: .55; transform: translateX(16px) scale(1.12,.91); } 65% { opacity: 1; transform: translateX(-9px); } }
+@-webkit-keyframes ghost-power-magic { 24% { -webkit-transform: rotate(-11deg) scale(.9); } 55% { -webkit-transform: translateY(-11px) scale(1.18) rotate(8deg); } }
+@keyframes ghost-power-magic { 24% { transform: rotate(-11deg) scale(.9); } 55% { transform: translateY(-11px) scale(1.18) rotate(8deg); } }
+@-webkit-keyframes ghost-power-element { 24% { -webkit-transform: scale(.92,1.1); } 55% { -webkit-transform: scale(1.16,.92) translateY(-9px); } }
+@keyframes ghost-power-element { 24% { transform: scale(.92,1.1); } 55% { transform: scale(1.16,.92) translateY(-9px); } }
 #ghost-pet.wake-up #ghost-face { -webkit-animation: ghost-engineer-stretch 1.5s ease-in-out; animation: ghost-engineer-stretch 1.5s ease-in-out; }
 #ghost-pet.breakfast #ghost-face { -webkit-animation: ghost-yawn .85s ease-in-out 2; animation: ghost-yawn .85s ease-in-out 2; }
 #ghost-pet.repair #ghost-face, #ghost-pet.winch-work #ghost-face { -webkit-animation: ghost-climb .6s ease-in-out 3; animation: ghost-climb .6s ease-in-out 3; }

@@ -1,6 +1,17 @@
 ﻿(function (app) {
     "use strict";
     var fields = {};
+    var wardrobeNames = {
+        auto:"Random outfit each day", engineer:"Original ghost engineer",
+        doom:"Doctor Doom (Marvel)", thor:"Thor (Marvel)", ironman:"Iron Man (Marvel)", batman:"Batman (DC)",
+        spiderman:"Spider-Man (Marvel)", strange:"Doctor Strange (Marvel)", moonknight:"Moon Knight (Marvel)", ghostrider:"Ghost Rider (Marvel)",
+        blackpanther:"Black Panther (Marvel)", loki:"Loki (Marvel)", venom:"Venom (Marvel)", silversurfer:"Silver Surfer (Marvel)",
+        superman:"Superman (DC)", flash:"Flash (DC)", greenlantern:"Green Lantern (DC)", aquaman:"Aquaman (DC)", wonderwoman:"Wonder Woman (DC)", joker:"Joker (DC)",
+        cryo:"Cryo Sovereign (Genshin-inspired)", electro:"Electro Stormblade (Genshin-inspired)", hydro:"Hydro Duelist (Genshin-inspired)", anemo:"Anemo Bard (Genshin-inspired)",
+        geo:"Geo Sentinel (Genshin-inspired)", pyro:"Pyro Champion (Genshin-inspired)", dendro:"Dendro Artificer (Genshin-inspired)", abyss:"Abyss Mage (Genshin-inspired)",
+        vader:"Darth Vader (Star Wars-inspired)", jedi:"Jedi (Star Wars-inspired)", indy:"Indiana Jones (film-inspired)", neo:"Neo (Matrix-inspired)",
+        ghostbusters:"Ghostbusters (film-inspired)", roadwarrior:"Road Warrior (Mad Max-inspired)"
+    };
     var groups = [
         ["Clock", [
             ["face", "Default face", "standby", {standby:"StandBy Digital",flip:"Animated Flip",static:"Classic Static Flip",analog:"Analog",night:"Night Clock",minimal:"Minimal Clock",smart:"Smart StandBy"}],
@@ -25,6 +36,7 @@
             ["landing", "Default launch screen", "home", {home:"Dashboard",calendar:"Calendar",weather:"Weather",standby:"Fullscreen StandBy"}]
         ]],
         ["Ghost life", [["ghostBirthday", "Birthday (MM-DD)", "", "month-day"], ["ghostAnniversary", "Anniversary (MM-DD)", "", "month-day"]]],
+        ["Ghost wardrobe", [["ghostCostume", "Outfit", "auto", wardrobeNames]]],
         ["Performance", [["performance", "Performance", "lite", {lite:"Ultra Lite",balanced:"Balanced",enhanced:"Enhanced"}]]]
     ];
     var key = "standby.display.v3";
@@ -124,6 +136,7 @@
     }
     load(saved || old);
     app.settings = settings;
+    app.wardrobeNames = wardrobeNames;
     app.setFace = function (value) { merge({face:value}); };
     app.faces = groups[0][1][0][3];
     app.faceNames = Object.keys(app.faces);
@@ -145,7 +158,11 @@
 
     app.initSettings = function () {
         var root = app.el("settings");
-        if (root.firstChild) { if (app.ghostLife) { app.ghostLife.refreshJournal(); } return; }
+        if (root.firstChild) {
+            if (app.ghostLife) { app.ghostLife.refreshJournal(); }
+            if (app.ghostWardrobe) { app.ghostWardrobe.refreshPreview(); }
+            return;
+        }
         var fragment = document.createDocumentFragment();
         function section(name) {
             var group = app.make("section", "", fragment);
@@ -191,6 +208,7 @@
                 updateField(name);
                 if (name === "landing") { launch.checked = field.value === "standby"; }
                 save();
+                if (name === "ghostCostume" && app.ghostWardrobe) { app.ghostWardrobe.refreshPreview(); }
             };
         }
         var launch, preview, json, status, diagnostic;
@@ -237,6 +255,15 @@
                     app.write(this, journal.hidden ? "Open ghost diary" : "Close ghost diary");
                     if (app.ghostLife) { app.ghostLife.refreshJournal(); }
                 });
+            }
+            if (group[0] === "Ghost wardrobe") {
+                var previewBox = app.make("div", "", list);
+                previewBox.className = "wardrobe-preview-box";
+                var costumePreview = app.make("div", "", previewBox);
+                costumePreview.className = "wardrobe-preview";
+                costumePreview.id = "wardrobe-preview";
+                var costumeLabel = app.make("p", "", previewBox);
+                costumeLabel.id = "wardrobe-preview-label";
             }
         });
         var data = section("Data");
@@ -304,5 +331,6 @@
         diagnostic.className = "status";
         root.appendChild(fragment);
         if (app.ghostLife) { app.ghostLife.refreshJournal(); }
+        if (app.ghostWardrobe) { app.ghostWardrobe.refreshPreview(); }
     };
 }(window.Dashboard = {}));

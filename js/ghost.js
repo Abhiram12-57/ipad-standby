@@ -98,6 +98,7 @@
         node.hidden = !view;
         if (!view) { return; }
         node.setAttribute("data-scene", view.kind);
+        app.ghostWardrobe.paintScene(node, view.kind);
         node.style.left = view.point[0] + "px";
         node.style.top = view.point[1] + "px";
     }
@@ -105,6 +106,7 @@
     function decorate(step) {
         face.setAttribute("data-mood", step.mood || (personality === "sleepy" ? "sleepy" : "happy"));
         face.setAttribute("data-form", step.form || "ghost");
+        app.ghostWardrobe.dress(face, step);
         prop.hidden = !step.prop;
         effect.hidden = !step.effect;
         if (step.prop) { prop.setAttribute("data-prop", step.prop); }
@@ -142,6 +144,7 @@
     }
 
     function adventures(name) {
+        if (name === "wardrobe-show") { return app.ghostWardrobe.adventure({point:screenPoint, x:x, y:y, width:lastWidth, height:lastHeight}); }
         var playground = app.ghostPlayground(name, {point:screenPoint, x:x, y:y, width:lastWidth, height:lastHeight});
         if (playground) { return playground; }
         var point, start, end, top, bottom, colonTop, colonBottom, outfit, food;
@@ -326,7 +329,10 @@
             if (!step) {
                 pet.className = "roaming";
                 decorate({});
-                app.ghostLife.record(action.name, tapped);
+                if (action.name === "wardrobe-show") {
+                    app.ghostWardrobe.complete(new Date());
+                    app.ghostLife.record("costume-" + app.ghostWardrobe.current(), tapped);
+                } else { app.ghostLife.record(action.name, tapped); }
                 schedule(620 + Math.round(Math.random() * 900));
                 return;
             }
@@ -386,6 +392,7 @@
         var remaining = 60000 - stamp % 60000;
         var surprise, trick, favorite, routine;
         app.ghostLife.sync(now, inClock);
+        app.ghostWardrobe.sync(now, inClock);
         routine = inClock && remaining > 14000 ? app.ghostLife.routine(now) : "";
         personality = night ? "sleepy" : phase === "morning" ? "curious" : phase === "day" ? "mischievous" : "playful";
         pet.setAttribute("data-personality", personality);
@@ -408,6 +415,8 @@
         } else if (!greeted && inClock) {
             greeted = true;
             perform({name:"hello", adventure:true});
+        } else if (inClock && remaining > 14000 && app.ghostWardrobe.current() !== "engineer" && (app.ghostWardrobe.due(now) || turns % 23 === 9)) {
+            perform({name:"wardrobe-show", adventure:true});
         } else if (inClock && magicShowcase.length && remaining > 14000) {
             perform({name:magicShowcase.shift(), adventure:true});
         } else if (inClock && turns % 17 === 7 && remaining > 14000 && app.ghostLife.unlockedRoom(now)) {
@@ -518,6 +527,7 @@
     app.ghostMinute = function (now, changed, mode) {
         if (!active() || app.view() !== "clock") { return; }
         app.ghostLife.sync(now, true);
+        app.ghostWardrobe.sync(now, true);
         var target = targetFor(now);
         if (!target) { return; }
         window.clearTimeout(timer);
@@ -560,6 +570,7 @@
         var height = window.innerHeight || document.documentElement.clientHeight;
         var viewKey = view + ":" + app.settings.face;
         app.ghostLife.sync(new Date(), visible && view === "clock");
+        app.ghostWardrobe.sync(new Date(), visible && view === "clock");
         if (!visible) {
             window.clearTimeout(timer);
             window.clearTimeout(minuteTimer);
